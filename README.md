@@ -26,3 +26,9 @@ Quien crea la partida reparte y lleva la cuenta; los demás entran con un códig
 
 Para probarlo entre pestañas, sin internet: `python3 -m http.server` y abre `http://localhost:8000/?red=local`.
 Con internet de verdad en un solo ordenador: abre dos pestañas con `?prueba=1` y `?prueba=2`.
+
+## Si alguien se va
+
+- Si sale el anfitrión, otra persona conectada pasa a serlo y la ronda empieza de nuevo. Si se queda sin conexión, a los demás les sale «Seguir sin el anfitrión».
+- Si vuelve el anfitrión anterior, entra como invitado: manda la copia de la partida con el número `ep` más alto.
+- Si sale un invitado a mitad de partida, su barco lo lleva el móvil.

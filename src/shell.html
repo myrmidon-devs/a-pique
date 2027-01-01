@@ -9,6 +9,7 @@
 <style>
 :root{--ink:#122430;--bone:#f7ecd6;--red:#e0452f;--dark:#a92d22;--line:#c9b38a;--h:Anton,Impact,sans-serif}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
+html:has(.inicio){background:#c89a5c}body.inicio{background:none!important}
 body{margin:0;color-scheme:dark;background:#0c3242;color:var(--bone);font:500 16px/1.4 "DM Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #f6a65b;outline-offset:2px}
 h1,h2{font-family:var(--h);font-weight:400;line-height:1.08;margin:0;letter-spacing:.01em}svg{display:block}
@@ -62,6 +63,8 @@ header{display:flex;gap:10px;align-items:center;padding:10px 14px 4px}
 #box .pie .langs{margin:0;padding:4px;gap:0;flex:none}.pie .langs button{width:48px;min-height:40px;border-radius:20px;background:none;box-shadow:none;color:var(--ink)}.pie .langs button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:none}
 .fondo{position:fixed;left:0;right:0;bottom:0;width:100%;height:50vh;height:50lvh}.pez{animation:nada 5s ease-in-out infinite alternate}@keyframes nada{to{translate:16px -5px}}
 .portada #box{max-height:none;overflow:visible;padding-bottom:max(20px,env(safe-area-inset-bottom))}#box .lema{font:400 19px/1.3 var(--h);letter-spacing:.02em;max-width:330px;margin:0 auto 4px}
+.fila{position:relative;z-index:1}#resume{padding-right:58px;padding-left:24px}#borra{position:absolute;z-index:2;right:7px;top:50%;width:44px;height:44px;margin-top:-22px;padding:7px;background:none;color:#fff;display:grid;place-items:center}#borra svg{width:30px;height:30px;padding:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2.500px var(--ink),0 3px 0 2px #0005}#borra:active svg{transform:translateY(2px)}
+#aviso{position:fixed;z-index:9;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 74px));transform:translate(-50%,-30px);opacity:0;pointer-events:none;transition:.3s;max-width:88%;text-align:center;font:400 19px/1.25 var(--h);background:#ffe59a;color:var(--ink);padding:11px 20px;border-radius:10px;box-shadow:0 0 0 2.500px var(--ink),0 6px 14px #0006}#aviso.on{opacity:1;transform:translate(-50%,0)}
 /* guía de tarjetas */
 .guia{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-8px -22px 0;outline-offset:-4px}.guia::-webkit-scrollbar{display:none}.guia section{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 22px;text-align:center}
 .dib{height:min(250px,36vh);border-radius:16px;margin:0 0 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;color:var(--bone);box-shadow:inset 0 0 0 2.500px var(--ink);background:linear-gradient(#236a74,#0f4352)}
@@ -95,4 +98,5 @@ header{display:flex;gap:10px;align-items:center;padding:10px 14px 4px}
 <section id="table"><div id="tr"></div><div id="msg" role="status"></div></section>
 <section id="me"></section><section id="hand" aria-label="Tu mano"></section>
 </main>
+<div id="aviso" role="status"></div>
 <div id="ov" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
