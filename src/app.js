@@ -1,0 +1,353 @@
+{
+/* ---------- utilidades ---------- */
+const $=i=>document.getElementById(i),MAX=6,DECK=60,SEATS=8,SIZES=[3,4,5,6,5,4];
+const COL=['#e8604a','#f0b94a','#7cc4b0','#e59ab4','#8fb7de','#f1e3c4','#b79ad6','#c59a6b'];
+const BOTS=['Nerea','Bruno','Iria','Teo','Vega','Lúa','Gael'];
+const EV=['calma','baja','niebla','temporal','viento','resaca','puerto','faro'];
+const LOCAL=new URLSearchParams(location.search).get('red')==='local'; // pruebas entre pestañas, sin internet
+const db=LOCAL?sessionStorage:localStorage;
+const load=k=>{try{return JSON.parse(db.getItem(k))}catch(e){return null}};
+const store=(k,v)=>{try{v==null?db.removeItem(k):db.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=t=>String(t??'').replace(/[<>&"'`]/g,'').trim().slice(0,12);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.random()*n|0,rid=()=>Array.from({length:4},()=>Math.random().toString(36).slice(2,8)).join('');
+const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
+const fixCode=t=>String(t||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let UID=load('ap-uid');if(!UID){UID=rid();store('ap-uid',UID)}
+
+/* Textos del juego. Para cambiar el nombre en inglés, edita NOMBRE.en */
+const NOMBRE={es:'A Pique',en:'A Pique'};
+const s1=(n,a,b)=>n+' '+(Math.abs(n)===1?a:b),bz=n=>s1(n,'baza','bazas'),gt=n=>s1(n,'gotera','goteras'),tk=n=>s1(n,'trick','tricks'),lk=n=>s1(n,'leak','leaks');
+const TXT={
+es:{
+ev:[['Mar en calma','Todo normal: gana la carta más alta.'],['Marea baja','Al revés: el número más bajo gana la baza.'],['Niebla','Dices tu número sin ver el de los demás. Luego se enseñan.'],['Temporal','Los fallos cuentan el doble: dos goteras por cada uno.'],['Viento cruzado','Tras decir tu número, das una carta al siguiente y te dan otra.'],['Resaca','La última baza vale por 2.'],['Puerto seguro','Si aciertas tu número, te quitas una gotera.'],['Faro encendido','Ves la carta más alta de cada rival.']],
+desc:'Juego de cartas de bazas para 2 a 8 personas, cada una con su móvil.',info:'Info',infoA:'Info: normas de esta ronda y ejemplo',leaks:gt,
+kicked:'El anfitrión te ha sacado de la partida.',closed:'El anfitrión ha cerrado la partida.',noenter:'No se ha podido entrar.',started:'Esa partida ya ha empezado.',full:'La partida está llena.',
+round:(r,n,e)=>`Ronda ${r}, ${n} cartas. Evento: ${t('ev')[e][0]}. ${t('ev')[e][1]}`,
+choosing:n=>`${n} está eligiendo su número`,lastbid:(n,x)=>`Eres el último: no puedes decir ${n}, porque la suma daría justo ${x}`,yourbid:'Te toca: di cuántas bazas ganarás',sum:(a,b)=>`Entre todos queréis ganar ${a} y se juegan ${b}`,
+passing:'Esperando a que todos pasen carta',passto:n=>`Elige una carta para ${n}`,got:(n,c)=>`${n} te pasa un ${c}`,plays:n=>`Juega ${n}`,playx2:'Te toca: esta baza vale doble',play:'Te toca: elige una carta',trickto:n=>`Baza para ${n}`,trickme:'Te llevas la baza',
+opening:'Abriendo la partida…',entering:c=>`Entrando en ${c}…`,noans:'No hay respuesta. Revisa el código y que el anfitrión tenga el juego abierto.',recon:'Reconectando… Comprueba que el anfitrión tiene el juego abierto.',
+nogame:'No hay ninguna partida con ese código.',nolib:'No se ha podido cargar la conexión. Revisa internet y recarga.',noconn:'No se ha podido conectar. Revisa internet y prueba otra vez.',
+nobid:'sin apuesta',high:n=>`Alta: ${n}`,howmany:'¿Cuántas bazas ganarás?',bidA:n=>`Apostar ${n}`,need:n=>`Te ${n===1?'falta':'faltan'} ${bz(n)}`,over:n=>`Te ${n===1?'sobra':'sobran'} ${bz(n)}`,exact:'Vas clavado: no ganes ninguna más',
+off:n=>`${n} no tiene conexión.`,sub:'Que juegue solo',cardA:n=>`Carta ${n}`,wait:n=>`Esperando a que ${n} continúe…`,code:'Código de la partida',share:'Compartir enlace',you:'tú',bot:'automático',offl:'sin conexión',kick:'Quitar',kickA:n=>`Quitar a ${n}`,addbot:'Añadir rival automático',waitp:'Esperando jugadores…',start:n=>`Empezar con ${n}`,closeg:'Cerrar partida',leave:'Salir',
+tie:n=>`Empatan ${n}`,youwin:'¡Ganas la travesía!',wins:n=>`Gana ${n}`,wreck:n=>`¡Naufragio! A pique: ${n}`,nailed:'¡Clavado!',water:'Entra agua',said:(a,b)=>`Dijo ${a}, ganó ${b}`,plug:'tapa una',dry:'Seco',again:'Otra partida',next:'Siguiente ronda',inforules:'Info y normas',
+moment:'Un momento',shareT:c=>`Entra en mi partida de ${NOMBRE.es}. Código: ${c}`,copied:'Enlace copiado',aloud:c=>`Di el código en voz alta: ${c}`,
+rules:[['Qué es una baza:','cada jugador pone una carta y uno gana. Casi siempre gana la más alta, pero con Marea baja gana la más baja: mira siempre qué evento ha salido. Con 3 cartas se juegan 3 bazas.'],['Tu objetivo:','antes de jugar dices cuántas bazas vas a ganar. Tienes que acertar, ni más ni menos.'],['Si fallas:','una gotera por cada baza de más o de menos. Dices 2 y ganas 1: una gotera.'],['El último en decir su número','no puede hacer que la suma dé justo las bazas que se juegan. Así siempre falla alguien. Con Niebla no se aplica.'],['Números del barco:','0/2 significa que llevas 0 y dijiste 2.'],['Cartas por ronda:','3, 4, 5, 6, 5, 4 y vuelta a empezar.'],['Final:','cuando un barco llega a 6 goteras, se va a pique. Gana quien tenga menos.']],
+ex:['Salen 21, 38, 9 y 46. Gana la baza el <b>46</b>, el más alto.','Salen 21, 38, 9 y 46. Gana la baza el <b>9</b>, el más bajo. Tus cartas bajas son las buenas.','Luis, Mar y Ana ya han dicho su número, pero tú solo ves «?». Eliges mirando únicamente tus cartas. Después se enseñan todos y se juega como siempre.','Dijiste 2 y ganaste 1. Fallas por 1, pero te llevas <b>2 goteras</b>.','Tienes 12, 41 y 57 y dices «ganaré 2». Regalas el 12 al siguiente y el anterior te da un 30. Juegas con 30, 41 y 57, y tu número <b>sigue siendo 2</b>.','Con 3 cartas hay 3 bazas, pero la última cuenta <b>como 2</b>. En total se reparten 4.','Tienes 3 goteras. Dijiste 2 y ganaste 2: aciertas y te quedas con <b>2 goteras</b>.','Debajo de cada barco ves su carta más alta. Si tu mejor carta es un 41, el rival del <b>49</b> puede ganarte.'],
+give:'Das',take:'Te dan',trickn:n=>`Baza ${n}`,lastt:'Última',
+plan:(b,w,d,low)=>`Dijiste ${b} y llevas ${w}. `+(d>0?`Te ${d===1?'falta':'faltan'} ${bz(d)}: te ayudan las cartas ${low?'bajas':'altas'}.`:(d===0?'Ya estás clavado':`Te has pasado por ${-d}`)+`: intenta no ganar más, con cartas ${low?'altas':'bajas'}.`),
+nres:'La ronda ha terminado. Mirad las goteras de cada uno.',nend:'La partida ha terminado. Gana quien tenga menos goteras.',nlob:'La partida aún no ha empezado.',nbid:(x,no)=>`<b>Te toca.</b> Di cuántas bazas vas a ganar, de 0 a ${x}.`+(no!=null?` No puedes decir ${no}: eres el último y la suma daría justo ${x}.`:''),npass:n=>`<b>Te toca.</b> Elige la carta que regalas a ${n}. Tu número no cambia.`,nplay:'<b>Te toca jugar una carta.</b>',nturn:n=>`Es el turno de ${n}.`,nlook:'Mira tus cartas y piensa cuántas bazas puedes ganar.',
+evof:n=>`Evento de la ronda ${n}`,evex:'Ejemplo de evento',example:'Ejemplo',now:'Ahora mismo',backg:'Volver al juego',allrules:'Todas las normas',allev:'Los ocho eventos',allevp:'Sale uno al azar y cambia una norma solo en esa ronda.',closeall:'Cerrar la partida para todos',leaveg:'Salir de la partida',
+typename:'Escribe tu nombre',yourname:'Tu nombre',tag:'Di cuántas bazas vas a ganar. Acierta y sigue seco; falla y entra agua.',resume:c=>`Volver a la partida ${c}`,newg:'Nueva partida',join:'Unirme con un código',how:'Cómo se juega',back:'Volver',joint:'Únete a la partida',codel:'Código',joinb:'Unirme',create:'Crear partida',lang:'Idioma'},
+en:{
+ev:[['Calm sea','Nothing changes: the highest card wins.'],['Low tide','Reversed: the lowest number wins the trick.'],['Fog','You call your number without seeing the others. Then they are revealed.'],['Storm','Misses count double: two leaks for each one.'],['Crosswind','After calling your number, you give a card to the next player and get one too.'],['Undertow','The last trick counts as 2.'],['Safe harbour','Hit your number exactly and you patch one leak.'],['Lighthouse','You can see each rival\'s highest card.']],
+desc:'A trick-taking card game for 2 to 8 players, each on their own phone.',info:'Info',infoA:'Info: this round\'s rules and an example',leaks:lk,
+kicked:'The host removed you from the game.',closed:'The host closed the game.',noenter:'Could not join.',started:'That game has already started.',full:'The game is full.',
+round:(r,n,e)=>`Round ${r}, ${n} cards. Event: ${t('ev')[e][0]}. ${t('ev')[e][1]}`,
+choosing:n=>`${n} is choosing a number`,lastbid:(n,x)=>`You are last: you can't say ${n}, because the total would be exactly ${x}`,yourbid:'Your turn: how many tricks will you win?',sum:(a,b)=>`Together you want ${a}, and there are ${b}`,
+passing:'Waiting for everyone to pass a card',passto:n=>`Choose a card for ${n}`,got:(n,c)=>`${n} gives you a ${c}`,plays:n=>`${n} to play`,playx2:'Your turn: this trick counts double',play:'Your turn: choose a card',trickto:n=>`Trick to ${n}`,trickme:'You win the trick',
+opening:'Opening the game…',entering:c=>`Joining ${c}…`,noans:'No answer. Check the code and that the host has the game open.',recon:'Reconnecting… Check that the host has the game open.',
+nogame:'There is no game with that code.',nolib:'The connection could not load. Check your internet and reload.',noconn:'Could not connect. Check your internet and try again.',
+nobid:'no call yet',high:n=>`High: ${n}`,howmany:'How many tricks will you win?',bidA:n=>`Call ${n}`,need:n=>`You need ${s1(n,'more trick','more tricks')}`,over:n=>`You are ${tk(n)} over`,exact:'Spot on: don\'t win any more',
+off:n=>`${n} is offline.`,sub:'Let the computer play',cardA:n=>`Card ${n}`,wait:n=>`Waiting for ${n} to continue…`,code:'Game code',share:'Share link',you:'you',bot:'computer',offl:'offline',kick:'Remove',kickA:n=>`Remove ${n}`,addbot:'Add a computer rival',waitp:'Waiting for players…',start:n=>`Start with ${n}`,closeg:'Close game',leave:'Leave',
+tie:n=>`Tie: ${n}`,youwin:'You win the voyage!',wins:n=>`${n} wins`,wreck:n=>`Shipwreck! Sunk: ${n}`,nailed:'Spot on!',water:'Taking on water',said:(a,b)=>`Called ${a}, won ${b}`,plug:'patches one',dry:'Dry',again:'Play again',next:'Next round',inforules:'Info and rules',
+moment:'One moment',shareT:c=>`Join my ${NOMBRE.en} game. Code: ${c}`,copied:'Link copied',aloud:c=>`Read the code out loud: ${c}`,
+rules:[['What a trick is:','each player lays down one card and one of them wins. Usually the highest wins, but at Low tide the lowest wins: always check the event. With 3 cards you play 3 tricks.'],['Your goal:','before playing, you call how many tricks you will win. You have to hit it exactly.'],['If you miss:','one leak for each trick over or under. Call 2 and win 1: one leak.'],['The last player to call','can\'t make the total match the number of tricks. That way someone always misses. This does not apply in Fog.'],['Numbers on the boat:','0/2 means you have won 0 and called 2.'],['Cards per round:','3, 4, 5, 6, 5, 4, then start over.'],['The end:','when a boat reaches 6 leaks, it sinks. Whoever has the fewest wins.']],
+ex:['The cards are 21, 38, 9 and 46. The <b>46</b> wins the trick because it is the highest.','The cards are 21, 38, 9 and 46. The <b>9</b> wins the trick because it is the lowest. Your low cards are the good ones.','Luis, Mar and Ana have already called, but you only see "?". You choose using just your own cards. Then all numbers are revealed and you play as usual.','You called 2 and won 1. You missed by 1, but you take <b>2 leaks</b>.','You have 12, 41 and 57 and call 2. You give the 12 to the next player, and the previous one gives you a 30. You play with 30, 41 and 57, and your number <b>is still 2</b>.','With 3 cards there are 3 tricks, but the last one counts <b>as 2</b>. That makes 4 in total.','You have 3 leaks. You called 2 and won 2: spot on, so you are left with <b>2 leaks</b>.','Under each boat you see its highest card. If your best card is a 41, the rival with the <b>49</b> can beat you.'],
+give:'You give',take:'You get',trickn:n=>`Trick ${n}`,lastt:'Last',
+plan:(b,w,d,low)=>`You called ${b} and have won ${w}. `+(d>0?`You need ${s1(d,'more trick','more tricks')}: your ${low?'low':'high'} cards help.`:(d===0?'You are spot on':`You are ${-d} over`)+`: try not to win any more, using ${low?'high':'low'} cards.`),
+nres:'The round is over. Check everyone\'s leaks.',nend:'The game is over. Whoever has the fewest leaks wins.',nlob:'The game has not started yet.',nbid:(x,no)=>`<b>Your turn.</b> Call how many tricks you will win, from 0 to ${x}.`+(no!=null?` You can't say ${no}: you are last and the total would be exactly ${x}.`:''),npass:n=>`<b>Your turn.</b> Choose the card you give to ${n}. Your number does not change.`,nplay:'<b>Your turn to play a card.</b>',nturn:n=>`It is ${n}'s turn.`,nlook:'Look at your cards and think how many tricks you can win.',
+evof:n=>`Round ${n} event`,evex:'Sample event',example:'Example',now:'Right now',backg:'Back to the game',allrules:'All the rules',allev:'The eight events',allevp:'One comes up at random and changes one rule for that round only.',closeall:'Close the game for everyone',leaveg:'Leave the game',
+typename:'Type your name',yourname:'Your name',tag:'Call how many tricks you will win. Hit it and stay dry; miss and you take on water.',resume:c=>`Return to game ${c}`,newg:'New game',join:'Join with a code',how:'How to play',back:'Back',joint:'Join the game',codel:'Code',joinb:'Join',create:'Create game',lang:'Language'}};
+let LANG=load('ap-lang');if(!TXT[LANG])LANG=/^(es|ca|gl|eu)/i.test(navigator.language||'es')?'es':'en';
+const t=(k,...a)=>{const v=TXT[LANG][k];return typeof v==='function'?v(...a):v};
+/* los avisos viajan como [clave, datos] y cada móvil los lee en su idioma */
+const tr=m=>Array.isArray(m)&&Object.hasOwn(TXT.es,m[0])?String(t(m[0],...m.slice(1))):'';
+function setLang(l){if(TXT[l]){LANG=l;store('ap-lang',l)}document.documentElement.lang=LANG;document.title=NOMBRE[LANG];document.querySelector('meta[name=description]').content=t('desc');$('menu').textContent=t('info');$('menu').setAttribute('aria-label',t('infoA'));$('parte').setAttribute('aria-label',t('infoA'))}
+const langs=()=>`<div class="langs" role="group" aria-label="${t('lang')}">${[['es','Español'],['en','English']].map(([k,n])=>`<button data-lang="${k}" lang="${k}" aria-pressed="${k===LANG}">${n}</button>`).join('')}</div>`;
+
+/* ---------- red: cada conexión tiene send() y close() ---------- */
+const PRE='a-pique-cartas-v1-';
+const wrap=c=>({send:m=>{try{c.open&&c.send(m)}catch(e){}},close:()=>{try{c.close()}catch(e){}}});
+const peerNet={
+ host(code,cb){
+  if(!window.Peer){cb.err('sin-libreria');return{close(){}}}
+  const p=new Peer(PRE+code);let dead=false;
+  p.on('open',()=>cb.open());
+  p.on('connection',c=>{const w=wrap(c);c.on('data',m=>cb.msg(w,m));c.on('close',()=>cb.close(w));c.on('error',()=>cb.close(w))});
+  p.on('disconnected',()=>setTimeout(()=>{if(!dead&&!p.destroyed)try{p.reconnect()}catch(e){}},1500));
+  p.on('error',e=>cb.err(e.type));
+  return{close(){dead=true;p.destroy()}}},
+ join(code,cb){
+  if(!window.Peer){cb.err('sin-libreria');return{send(){},close(){}}}
+  const p=new Peer();let w=null;
+  p.on('open',()=>{const c=p.connect(PRE+code,{reliable:true});w=wrap(c);c.on('open',()=>cb.open());c.on('data',m=>cb.msg(m));c.on('close',()=>cb.close())});
+  p.on('error',e=>cb.err(e.type));
+  return{send:m=>w?.send(m),close:()=>p.destroy()}}};
+const localNet={
+ host(code,cb){
+  const ch=new BroadcastChannel(PRE+code),cs={};
+  ch.onmessage=({data:{to,from,d}})=>{if(to!=='H')return;
+   if(d==='+'){cs[from]={send:m=>ch.postMessage({to:from,d:m}),close(){}};ch.postMessage({to:from,d:'+'})}
+   else if(d==='-')cs[from]&&cb.close(cs[from]);else cs[from]&&cb.msg(cs[from],d)};
+  setTimeout(()=>cb.open(),0);return{close:()=>ch.close()}},
+ join(code,cb){
+  const ch=new BroadcastChannel(PRE+code),me=rid();
+  ch.onmessage=({data:{to,d}})=>{if(to===me)d==='+'?cb.open():cb.msg(d)};
+  ch.postMessage({to:'H',from:me,d:'+'});
+  return{send:m=>ch.postMessage({to:'H',from:me,d:m}),close(){ch.postMessage({to:'H',from:me,d:'-'});ch.close()}}}};
+const net=LOCAL?localNet:peerNet;
+
+/* ---------- anfitrión: reparte, arbitra y manda a cada uno solo lo suyo ---------- */
+let role=null,G=null,link=null,game=0,qid=0,goNext=null,timer=0;
+const is=k=>EV[G.parte]===k,total=()=>G.size+(is('resaca')?1:0),pw=c=>is('baja')?DECK+1-c:c;
+const seat=(n,uid,bot)=>({n,uid,bot:!!bot,conn:null,seen:0,lk:0,hand:[],bid:null,won:0,q:null,m:''});
+const online=(p,i)=>i===0||p.bot&&!p.uid||!!p.conn;
+function view(i){
+ const me=G.P[i];
+ return{code:G.code,phase:G.phase,you:i,R:G.R,parte:G.parte,size:G.size,total:total(),trick:G.trick,win:G.win,turn:G.turn,msg:me.m||G.msg,hand:me.hand,
+  ask:me.q?{id:me.q.id,k:me.q.k,no:me.q.no}:null,rows:G.rows,
+  P:G.P.map((p,j)=>({n:p.n,lk:p.lk,won:p.won,bid:G.secret&&j!==i&&p.bid!=null?'?':p.bid,on:online(p,j),bot:p.bot,top:G.phase==='play'&&is('faro')&&p.hand.length?Math.max(...p.hand):0}))}}
+function push(){G.P.forEach((p,i)=>{if(i===0)render(view(0));else p.conn?.send({t:'v',v:view(i)})})}
+const keep=()=>store('ap-ses',{role:'host',code:G.code,g:{on:G.phase!=='lobby',R:G.R,lead:G.lead,P:G.P.map(p=>({n:p.n,uid:p.uid,bot:p.bot,lk:p.lk}))}});
+
+/* rivales automáticos: solo usan su mano y lo que está a la vista */
+function botBid(p,no){
+ const e=p.hand.reduce((s,c)=>s+Math.pow((pw(c)-1)/(DECK-1),G.P.length-1),0)*total()/G.size+(Math.random()-.5)*.5;
+ let b=Math.max(0,Math.min(total(),Math.round(e)));
+ if(b===no)b=b===0?1:b===total()?b-1:e>b?b+1:b-1;
+ return b}
+function botCard(p){
+ const N=G.P.length,h=[...p.hand].sort((a,b)=>pw(a)-pw(b)),top=Math.max(0,...G.trick.map(t=>pw(t.c))),last=G.trick.length===N-1,need=p.bid-p.won;
+ const up=h.filter(c=>pw(c)>top),dn=h.filter(c=>pw(c)<top);
+ if(need>0){
+  if(!up.length)return h[0];
+  if(last)return up[0];
+  const best=up[up.length-1];
+  return need>=h.length||Math.pow(pw(best)/DECK,N-1-G.trick.length)>.45?best:h[0]}
+ if(dn.length)return dn[dn.length-1];
+ return last?h[h.length-1]:h[0]}
+const botPass=p=>{const h=[...p.hand].sort((a,b)=>pw(a)-pw(b));return p.bid/G.size>1/G.P.length?h[0]:h[h.length-1]};
+const botDo=(p,k,no)=>k==='bid'?botBid(p,no):k==='pass'?botPass(p):botCard(p);
+async function ask(i,k,no=null){
+ const p=G.P[i];
+ if(p.bot){push();await wait(700);return botDo(p,k,no)}
+ return new Promise(r=>{p.q={id:++qid,k,no,r};push()})}
+function reply(p,v){const q=p.q;p.q=null;q.r(v)}
+function setBot(p,on){p.bot=on;if(on&&p.q)reply(p,botDo(p,p.q.k,p.q.no));push()}
+
+function handle(i,m){
+ const p=G.P[i];if(!p||!m)return;
+ if(m.t==='ans'){
+  const q=p.q;if(!q||q.id!==m.q||!Number.isInteger(m.v))return;
+  if(q.k==='bid'?m.v<0||m.v>total()||m.v===q.no:!p.hand.includes(m.v))return;
+  reply(p,m.v);return}
+ if(i)return;
+ const o=G.P[m.i];
+ if(m.t==='bot'&&G.phase==='lobby'&&G.P.length<SEATS){G.P.push(seat(BOTS.find(b=>!G.P.some(x=>x.n===b))||'Rival',null,true));keep();push()}
+ if(m.t==='kick'&&G.phase==='lobby'&&m.i>0&&o){o.conn?.send({t:'no',m:['kicked']});G.P.splice(m.i,1);keep();push()}
+ if(m.t==='start'&&G.phase==='lobby'&&G.P.length>1){G.lead=rnd(G.P.length);play(++game)}
+ if(m.t==='sub'&&m.i>0&&o&&!o.conn)setBot(o,true);
+ if(m.t==='next'&&goNext){const r=goNext;goNext=null;r()}}
+
+async function play(g){
+ const live=()=>g===game,N=G.P.length;
+ while(live()){
+  G.phase='play';keep();G.R++;G.size=SIZES[(G.R-1)%SIZES.length];
+  const old=G.parte;do G.parte=G.R===1?0:rnd(EV.length);while(G.R>1&&G.parte===old);
+  const d=shuffle(Array.from({length:DECK},(_,i)=>i+1));
+  for(const p of G.P){p.hand=d.splice(0,G.size).sort((a,b)=>a-b);p.bid=null;p.won=0;p.q=null;p.m=''}
+  G.trick=[];G.win=G.turn=-1;G.secret=is('niebla');G.rows=null;
+  G.msg=['round',G.R,G.size,G.parte];push();await wait(4500);if(!live())return;
+  let sum=0;
+  for(let k=0;k<N;k++){
+   const i=G.turn=(G.lead+k)%N,p=G.P[i],r=total()-sum,no=k===N-1&&!G.secret&&r>=0?r:null;
+   G.msg=['choosing',p.n];p.m=no!=null?['lastbid',no,total()]:['yourbid'];
+   const b=await ask(i,'bid',no);if(!live())return;p.bid=b;p.m='';sum+=b}
+  G.secret=false;G.turn=-1;G.msg=['sum',sum,total()];push();await wait(2200);if(!live())return;
+  if(is('viento')){
+   G.msg=['passing'];
+   const out=await Promise.all(G.P.map(async(p,i)=>{p.m=['passto',G.P[(i+1)%N].n];const c=await ask(i,'pass');p.m='';if(live())push();return c}));
+   if(!live())return;
+   G.P.forEach((p,i)=>{p.hand=p.hand.filter(c=>c!==out[i])});
+   G.P.forEach((p,i)=>{const j=(i+N-1)%N;p.hand.push(out[j]);p.hand.sort((a,b)=>a-b);p.m=['got',G.P[j].n,out[j]]});
+   push();await wait(2200);if(!live())return;G.P.forEach(p=>p.m='')}
+  let first=G.lead;
+  for(let z=0;z<G.size;z++){
+   G.trick=[];G.win=-1;const worth=is('resaca')&&z===G.size-1?2:1;
+   for(let k=0;k<N;k++){
+    const i=G.turn=(first+k)%N,p=G.P[i];
+    G.msg=['plays',p.n];p.m=worth===2?['playx2']:['play'];
+    const c=await ask(i,'card');if(!live())return;
+    p.m='';p.hand=p.hand.filter(x=>x!==c);G.trick.push({i,c})}
+   const w=G.trick.reduce((a,b)=>pw(b.c)>pw(a.c)?b:a);G.win=first=w.i;G.turn=-1;G.P[w.i].won+=worth;
+   G.msg=['trickto',G.P[w.i].n];G.P[w.i].m=['trickme'];push();await wait(2000);if(!live())return;G.P[w.i].m=''}
+  G.rows=G.P.map(p=>{const e=Math.abs(p.bid-p.won),b=p.lk;p.lk=e?b+e*(is('temporal')?2:1):is('puerto')?Math.max(0,b-1):b;return{bid:p.bid,won:p.won,d:p.lk-b}});
+  G.lead=(G.lead+1)%N;G.trick=[];G.win=-1;G.msg='';
+  const over=G.P.some(p=>p.lk>=MAX);G.phase=over?'end':'res';if(!over)keep();
+  push();await new Promise(r=>goNext=r);if(!live())return;
+  if(over){lobby();return}}}
+function lobby(){G.P.forEach(p=>Object.assign(p,{lk:0,hand:[],bid:null,won:0,q:null,m:''}));Object.assign(G,{phase:'lobby',R:0,trick:[],win:-1,turn:-1,rows:null,msg:'',parte:0,size:0,secret:false});keep();push()}
+
+function hostGame(name,ses){
+ let tries=0;role='host';
+ const blank={phase:'lobby',R:0,lead:0,parte:0,size:0,trick:[],win:-1,turn:-1,secret:false,msg:'',rows:null};
+ G={...blank,code:ses?ses.code:newCode(),P:ses?ses.g.P.map(s=>Object.assign(seat(s.n,s.uid,s.bot),{lk:s.lk})):[seat(name,UID)]};
+ if(ses){G.R=ses.g.R;G.lead=ses.g.lead}
+ let opened=false;
+ const go=()=>{busy(t('opening'));link=net.host(G.code,{
+  open(){if(opened)return;opened=true;awake();keep();if(ses?.g.on)play(++game);else push();
+   timer=setInterval(()=>{let ch=false;for(const p of G.P)if(p.conn&&Date.now()-p.seen>13000){p.conn=null;ch=true}if(ch)push()},3000)},
+  msg(c,m){
+   if(!m||typeof m!=='object')return;
+   let p=G.P.find(x=>x.conn===c);
+   if(m.t==='hi'){
+    const uid=String(m.uid||'');if(uid.length<12||uid===UID)return c.send({t:'no',m:['noenter']});
+    p=G.P.find(x=>x.uid===uid);
+    if(!p){
+     if(G.phase!=='lobby')return c.send({t:'no',m:['started']});
+     if(G.P.length>=SEATS)return c.send({t:'no',m:['full']});
+     let n=clean(m.n)||'Jugador',b=n,k=2;while(G.P.some(x=>x.n===n))n=b.slice(0,10)+' '+k++;
+     p=seat(n,uid);G.P.push(p)}
+    p.conn=c;p.seen=Date.now();p.bot=false;keep();push();return}
+   if(!p)return;p.seen=Date.now();
+   if(m.t==='p')return c.send({t:'p'});
+   if(m.t==='bye'){p.conn=null;if(G.phase==='lobby'){G.P.splice(G.P.indexOf(p),1);keep()}push();return}
+   if(m.t==='ans')handle(G.P.indexOf(p),m)},
+  close(c){const p=G.P.find(x=>x.conn===c);if(p){p.conn=null;push()}},
+  err(e){
+   if(opened)return;
+   link?.close();
+   if(e==='unavailable-id'){if(!ses)G.code=newCode();if(++tries<15){setTimeout(()=>role==='host'&&go(),ses?3000:200);return}}
+   role=null;home(why(e))}})};
+ go()}
+
+/* ---------- invitado ---------- */
+let last=0,ever=false;
+function joinGame(code,name){
+ role='guest';ever=false;last=Date.now();let fails=0;
+ const go=()=>{
+  link?.close();const mine={};joinGame.cur=mine;
+  link=net.join(code,{
+   open(){if(joinGame.cur===mine)link.send({t:'hi',uid:UID,n:name})},
+   msg(m){
+    if(joinGame.cur!==mine||!m)return;last=Date.now();
+    if(m.t==='v'){if(!ever){ever=true;awake()}fails=0;store('ap-ses',{role:'guest',code,name});render(m.v)}
+    if(m.t==='no'){quit();home(tr(m.m))}},
+   close(){if(joinGame.cur===mine)last=0},
+   err(e){if(joinGame.cur!==mine)return;if(!ever&&(e!=='peer-unavailable'||++fails>2)){quit(true);home(why(e))}else last=0}})};
+ busy(t('entering',code));go();let began=Date.now(),retry=Date.now();
+ timer=setInterval(()=>{
+  link?.send({t:'p'});
+  if(Date.now()-last>11000&&Date.now()-retry>6000){retry=Date.now();
+   if(!ever&&Date.now()-began>30000){quit(true);home(t('noans'));return}
+   if(ever)busy(t('recon'),true);go()}},3000)}
+const why=e=>e==='peer-unavailable'?t('nogame'):e==='sin-libreria'?t('nolib'):t('noconn');
+function quit(keepSes){clearInterval(timer);game++;goNext=null;joinGame.cur=null;const l=link;link=null;if(role==='guest')l?.send({t:'bye'});
+ if(role==='host')G.P.forEach(p=>p.conn?.send({t:'no',m:['closed']}));
+ setTimeout(()=>l?.close(),300);role=null;G=null;V=null;if(!keepSes)store('ap-ses',null)}
+const act=m=>role==='host'?handle(0,m):link?.send(m);
+let lock=null;async function awake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role)awake()});
+
+/* ---------- pantalla ---------- */
+let V=null,helping=false,sent=0;
+const card=(c,tag='div',at='')=>`<${tag} class="card" ${at}>${ART.card(+c)}</${tag}>`;
+function backdrop(k,hz){const id=k+hz;if($('bg').dataset.k!==id){$('bg').dataset.k=id;$('bg').innerHTML=ART.scene(k,1.9,hz)}}
+function boat(i){
+ const p=V.P[i],lk=+p.lk||0,b=p.bid==null?'':p.bid==='?'?'?':`${+p.won}/${+p.bid}`;
+ return `<div class="boat ${V.turn===i?'on':''} ${p.on?'':'off'}"><svg viewBox="0 0 120 112" role="img" aria-label="${esc(p.n)}: ${b||t('nobid')}, ${t('leaks',lk)}">${ART.boat(COL[i%8],b,Math.min(lk,MAX),i)}</svg><span class="nm">${esc(p.n)}</span><div class="lk">${Array.from({length:MAX},(_,k)=>ART.drop(k<lk)).join('')}</div>${p.top&&i!==V.you?`<div class="faro">${t('high',+p.top)}</div>`:''}</div>`}
+const dot=i=>`<svg viewBox="0 0 120 112" aria-hidden="true">${ART.boat(COL[i%8])}</svg>`;
+function render(v){V=v;document.body.className='';if(!helping)paint();else if($('ahora'))$('ahora').innerHTML=nowText()}
+function paint(){
+ const v=V,me=v.P[v.you],host=v.you===0,ek=EV[v.parte]||EV[0],pt=t('ev')[v.parte]||t('ev')[0],ask=v.ask&&v.ask.id!==sent?v.ask:null;
+ $('fleet').innerHTML=v.P.map((_,i)=>i===v.you?'':boat(i)).join('');
+ $('parte').innerHTML=`${ART.emb(ek)}<div><b>${pt[0]}</b><span>${pt[1]}</span></div>`;backdrop(ek,300);
+ $('tr').innerHTML=v.trick.map((x,k)=>`<div class="pl ${v.win===x.i?'win':''}" ${k<v.trick.length-1||v.win>=0?'style="animation:none"':''}>${card(x.c)}${esc(v.P[x.i].n)}</div>`).join('');
+ $('msg').textContent=tr(v.msg);
+ let side='';const d=me.bid-me.won;
+ if(ask?.k==='bid')side=`${t('howmany')}<div id="bids">${Array.from({length:+v.total+1},(_,b)=>`<button data-b="${b}" ${b===ask.no?'disabled':''} aria-label="${t('bidA',b)}">${b}</button>`).join('')}</div>`;
+ else if(me.bid!=null)side=d>0?t('need',d):d?t('over',-d):t('exact');
+ const off=v.phase==='play'?v.P.findIndex(p=>!p.on&&!p.bot):-1;
+ if(off>0)side+=`<div class="offmsg">${esc(t('off',v.P[off].n))}${host?` <button data-sub="${off}">${t('sub')}</button>`:''}</div>`;
+ $('me').innerHTML=boat(v.you)+`<div class="sd">${side}</div>`;
+ $('hand').className=ask&&ask.k!=='bid'?'go':'';
+ $('hand').innerHTML=v.hand.map(c=>card(c,'button',`data-c="${+c}" aria-label="${t('cardA',+c)}"`)).join('');
+ const wt=`<p><b>${esc(t('wait',v.P[0].n))}</b></p>`;
+ if(v.phase==='lobby'){
+  panel(`<h2>${t('code')}</h2><div class="code" id="code">${esc(v.code)}</div>${host?`<button class="cta alt" data-do="share">${t('share')}</button>`:''}${v.P.map((p,i)=>`<div class="row">${dot(i)}<span><b>${esc(p.n)}</b>${i===v.you?` (${t('you')})`:''}${p.bot?' · '+t('bot'):p.on?'':' · '+t('offl')}</span>${host&&i?`<button class="kick" data-kick="${i}" aria-label="${esc(t('kickA',p.n))}">${t('kick')}</button>`:''}</div>`).join('')}${host?`${v.P.length<SEATS?`<button class="cta alt" data-do="bot">${t('addbot')}</button>`:''}<button class="cta" id="go" data-do="start" ${v.P.length<2?'disabled':''}>${v.P.length<2?t('waitp'):t('start',v.P.length)}</button>`:wt}<button class="link" data-do="leave">${host?t('closeg'):t('leave')}</button>`);
+ }else if(v.phase==='res'||v.phase==='end'){
+  const end=v.phase==='end',o=v.P.map((p,i)=>({...p,i,r:v.rows[i]}));let h,sub='';
+  if(end){o.sort((a,b)=>a.lk-b.lk);const top=o.filter(p=>p.lk===o[0].lk);h=top.length>1?esc(t('tie',top.map(p=>p.n).join(', '))):top[0].i===v.you?t('youwin'):esc(t('wins',top[0].n));const sunk=o.filter(p=>p.lk>=MAX).map(p=>p.n).join(', ');sub=`<p class="err">${esc(t('wreck',sunk))}</p>`}
+  else h=me.bid===me.won?t('nailed'):t('water');
+  panel(`<h2>${h}</h2>${sub}${o.map(p=>`<div class="row">${dot(p.i)}<span><b>${esc(p.n)}</b><br>${t('said',+p.r.bid,+p.r.won)}${p.r.d>0?` · +${t('leaks',+p.r.d)}`:p.r.d<0?' · '+t('plug'):''}</span><div class="n" role="img" aria-label="${t('leaks',+p.lk)}">${ART.drop(1).repeat(Math.min(12,+p.lk))||t('dry')}</div></div>`).join('')}${host?`<button class="cta" id="go" data-do="next">${end?t('again'):t('next')}</button>`:wt}<button class="link" data-do="info">${t('inforules')}</button>`);
+ }else{$('ov').hidden=true;cur=''}}
+let cur='';
+function panel(h){if(cur===h&&!$('ov').hidden)return;cur=h;$('box').innerHTML=h;$('ov').hidden=false}
+function busy(x,ses){helping=false;panel(`<h2>${t('moment')}</h2><p>${esc(x)}</p><button class="link" data-do="${ses?'pause':'leave'}">${t('leave')}</button>`)}
+const answer=v=>{if(V?.ask&&V.ask.id!==sent){const q=sent=V.ask.id;act({t:'ans',q,v});if(role==='guest'){paint();setTimeout(()=>{if(V?.ask?.id===q&&sent===q){sent=0;if(!helping)paint()}},4000)}}};
+$('me').onclick=e=>{const b=e.target.closest('[data-b]'),s=e.target.closest('[data-sub]');if(b&&!b.disabled)answer(+b.dataset.b);if(s)act({t:'sub',i:+s.dataset.sub})};
+$('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&V?.ask&&V.ask.k!=='bid')answer(+b.dataset.c)};
+$('box').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;const k=b.dataset.do;
+ if(b.dataset.lang){setLang(b.dataset.lang);if(V){cur='';info()}else home();return}
+ if(b.dataset.kick)act({t:'kick',i:+b.dataset.kick});
+ if(k==='bot'||k==='start'||k==='next')act({t:k});
+ if(k==='leave'){quit();home()}
+ if(k==='pause'){quit(true);home()}
+ if(k==='info')info();
+ if(k==='back'){helping=false;cur='';if(V)paint();else home()}
+ if(k==='share'){const url=location.href.split('#')[0]+'#'+V.code;
+  try{if(navigator.share)await navigator.share({title:NOMBRE[LANG],text:t('shareT',V.code),url});else{await navigator.clipboard.writeText(url);b.textContent=t('copied')}}catch(x){if(x.name!=='AbortError')b.textContent=t('aloud',V.code)}}};
+const RULES=()=>`<ul>${t('rules').map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ul>`;
+/* info: norma de la ronda con ejemplo y qué toca hacer ahora */
+const exCards=(a,win)=>`<div class="ex">${a.map(c=>`<div class="${c===win?'si':'no'}">${card(c)}</div>`).join('')}</div>`;
+const exBoats=a=>`<div class="ex">${a.map(([n,b],i)=>`<div><svg viewBox="0 0 120 112" aria-hidden="true">${ART.boat(COL[i+1],b)}</svg><b>${n}</b></div>`).join('')}</div>`;
+const exDrops=(n,m=n)=>`<div class="ex gotas">${Array.from({length:m},(_,i)=>ART.drop(i<n)).join('')}</div>`;
+const EX=[
+()=>exCards([21,38,9,46],46),()=>exCards([21,38,9,46],9),
+()=>exBoats([['Luis','?'],['Mar','?'],['Ana','?']]),()=>exDrops(2),
+()=>`<div class="ex"><div><b>${t('give')}</b>${card(12)}</div><div><b>${t('take')}</b>${card(30)}</div></div>`,
+()=>`<div class="ex vale"><div>${t('trickn',1)}<b>1</b></div><div>${t('trickn',2)}<b>1</b></div><div class="si">${t('lastt')}<b>2</b></div></div>`,
+()=>exDrops(2,3),()=>exBoats([33,8,49].map(n=>[t('high',n),'']))];
+function nowText(){
+ const v=V,me=v.P[v.you],a=v.ask,next=v.P[(v.you+1)%v.P.length],plan=me.bid==null?'':t('plan',+me.bid,+me.won,me.bid-me.won,EV[v.parte]==='baja');
+ if(v.phase==='res')return t('nres');
+ if(v.phase==='end')return t('nend');
+ if(v.phase!=='play')return t('nlob');
+ if(a?.k==='bid')return t('nbid',+v.total,a.no!=null?+a.no:null);
+ if(a?.k==='pass')return t('npass',esc(next.n));
+ if(a)return t('nplay')+' '+plan;
+ return (v.turn>=0&&v.turn!==v.you?t('nturn',esc(v.P[v.turn].n))+' ':'')+(plan||t('nlook'))}
+function info(){
+ if(!V)return;helping=true;const i=EV[V.parte]?V.parte:0,p=t('ev')[i];
+ panel(`<div class="ih">${ART.emb(EV[i])}<div><span>${V.R?t('evof',+V.R):t('evex')}</span><h2>${p[0]}</h2></div></div><p class="regla">${p[1]}</p><h3>${t('example')}</h3>${EX[i]()}<p>${t('ex')[i]}</p><h3>${t('now')}</h3><p class="ahora" id="ahora" role="status">${nowText()}</p><button class="cta" data-do="back">${t('backg')}</button>
+ <details><summary>${t('allrules')}</summary>${RULES()}</details><details><summary>${t('allev')}</summary><p>${t('allevp')}</p>${t('ev').map((p,j)=>`<div class="pt">${ART.emb(EV[j])}<span><b>${p[0]}</b><br>${p[1]}</span></div>`).join('')}</details>${langs()}<button class="link" data-do="leave">${role==='host'?t('closeall'):t('leaveg')}</button>`);$('box').scrollTop=0}
+$('menu').onclick=$('parte').onclick=()=>{if($('ov').hidden)info()};
+
+const askName=()=>{const n=clean($('name').value);if(!n){$('name').focus();$('name').placeholder=t('typename');return null}store('ap-name',n);return n};
+const nameField=()=>`<label for="name">${t('yourname')}</label><input id="name" maxlength="12" autocomplete="off" value="${esc(load('ap-name')||'')}">`;
+function scene(){
+ document.body.className='inicio';backdrop('calma',470);helping=false;cur='';
+ V={P:[{n:'',lk:0,won:0,bid:null,on:true}],turn:-1,you:0};$('tr').innerHTML=`<div class="logo">${ART.logo()}</div>`+boat(0);V=null;
+ $('fleet').innerHTML=$('me').innerHTML=$('hand').innerHTML='';$('msg').textContent=''}
+function home(err){
+ scene();document.body.classList.add('portada');const ses=load('ap-ses');
+ panel(`<p>${t('tag')}</p>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}${ses?`<button class="cta alt" id="resume">${esc(t('resume',ses.code))}</button>`:''}<button class="cta" id="make">${t('newg')}</button><button class="cta alt" id="tojoin">${t('join')}</button><button class="link" id="how">${t('how')}</button>${langs()}`);
+ $('make').onclick=()=>form(false);$('tojoin').onclick=()=>form(true);
+ $('how').onclick=()=>{document.body.classList.remove('portada');panel(`<h2>${t('how')}</h2>${RULES()}<button class="cta" id="bk">${t('back')}</button>`);$('bk').onclick=()=>home()};
+ if(ses)$('resume').onclick=()=>ses.role==='host'?hostGame('',ses):joinGame(ses.code,ses.name)}
+function form(join){
+ scene();
+ panel(`<h2>${join?t('joint'):t('newg')}</h2>${join?`<label for="join">${t('codel')}</label><input id="join" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" value="${fixCode(location.hash.slice(1))}">`:''}${nameField()}<button class="cta" id="enter">${join?t('joinb'):t('create')}</button><button class="link" id="bk">${t('back')}</button>`);
+ $('bk').onclick=()=>home();
+ $('enter').onclick=()=>{
+  if(join){const c=fixCode($('join').value);if(c.length<5){$('join').focus();return}const n=askName();if(n)joinGame(c,n)}
+  else{const n=askName();if(n)hostGame(n)}};
+ $('box').querySelectorAll('input').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')$('enter').click()})}
+setLang();
+/* un enlace con #CODIGO abre directamente la pantalla de unirse */
+if(fixCode(location.hash.slice(1)).length===5&&load('ap-ses')?.code!==fixCode(location.hash.slice(1)))form(true);else home();
+}

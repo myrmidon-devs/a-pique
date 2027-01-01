@@ -1,0 +1,27 @@
+# A Pique
+
+Juego de cartas de bazas para 2 a 8 personas, cada una con su móvil. Dices cuántas bazas vas a ganar: si fallas, entra agua. Cuando un barco llega a 6 goteras se va a pique y gana quien tenga menos. En español e inglés.
+
+Es un juego original de Myrmidon Games basado en la mecánica tradicional de la pocha.
+
+## Publicarlo
+
+`index.html` lleva todo dentro: se sube tal cual a cualquier alojamiento estático. Las tipografías se cargan de Google Fonts y la conexión, de PeerJS (jsDelivr).
+
+## Cambiar algo
+
+Edita los archivos de `src/` y ejecuta `python3 build.py`, que vuelve a generar `index.html`.
+
+| Archivo | Contenido |
+| --- | --- |
+| `src/shell.html` | Estructura y estilos |
+| `src/art.js` | Escenas, emblemas, barcos, cartas y rótulo, dibujados por código |
+| `src/app.js` | Textos en los dos idiomas, reglas, conexión y pantallas |
+
+El nombre en cada idioma está en `NOMBRE`, dentro de `src/app.js`. El rótulo dibujado está en `src/art.js`.
+
+## Partida en línea
+
+Quien crea la partida reparte y lleva la cuenta; los demás entran con un código de 5 letras o con el enlace `https://vuestra-web/a-pique/#CODIGO`. Cada móvil recibe solo sus cartas. La conexión usa el servidor público y gratuito de PeerJS, sin garantía de servicio.
+
+Para probarlo entre pestañas, sin internet: `python3 -m http.server` y abre `http://localhost:8000/?red=local`.
