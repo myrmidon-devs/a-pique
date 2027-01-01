@@ -67,7 +67,7 @@ const t=(k,...a)=>{const v=TXT[LANG][k];return typeof v==='function'?v(...a):v};
 /* los avisos viajan como [clave, datos] y cada móvil los lee en su idioma */
 const tr=m=>Array.isArray(m)&&Object.hasOwn(TXT.es,m[0])?String(t(m[0],...m.slice(1))):'';
 function setLang(l){if(TXT[l]){LANG=l;store('ap-lang',l)}document.documentElement.lang=LANG;document.title=NOMBRE[LANG];document.querySelector('meta[name=description]').content=t('desc');$('menu').textContent=t('info');$('menu').setAttribute('aria-label',t('infoA'));$('parte').setAttribute('aria-label',t('infoA'))}
-const langs=()=>`<div class="langs" role="group" aria-label="${t('lang')}">${[['es','Español'],['en','English']].map(([k,n])=>`<button data-lang="${k}" lang="${k}" aria-pressed="${k===LANG}">${n}</button>`).join('')}</div>`;
+const langs=(corto=false)=>`<div class="langs" role="group" aria-label="${t('lang')}">${[['es','Español'],['en','English']].map(([k,n])=>`<button data-lang="${k}" lang="${k}" aria-pressed="${k===LANG}" aria-label="${n}">${corto?k.toUpperCase():n}</button>`).join('')}</div>`;
 
 /* ---------- red ----------
    Mismo sistema que La Urna: los mensajes pasan por un servidor MQTT público, cifrados con una
@@ -366,11 +366,11 @@ const askName=()=>{const n=clean($('name').value);if(!n){$('name').focus();$('na
 const nameField=()=>`<label for="name">${t('yourname')}</label><input id="name" maxlength="12" autocomplete="off" value="${esc(load('ap-name')||'')}">`;
 function scene(){
  document.body.className='inicio';backdrop('calma',470);helping=false;cur='';
- V={P:[{n:'',lk:0,won:0,bid:null,on:true}],turn:-1,you:0};$('tr').innerHTML=`<div class="logo">${ART.logo(0,LANG==='en')}</div>`+boat(0);V=null;
+ V={P:[{n:'',lk:0,won:0,bid:null,on:true}],turn:-1,you:0};$('tr').innerHTML=`<div class="logo">${ART.logo(0,LANG==='en')}</div>`+ART.fondo()+boat(0);V=null;
  $('fleet').innerHTML=$('me').innerHTML=$('hand').innerHTML='';$('msg').textContent=''}
 function home(err){
  scene();document.body.classList.add('portada');const ses=load('ap-ses');
- panel(`<p>${t('tag')}</p>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}${ses?`<button class="cta alt" id="resume">${esc(t('resume',ses.code))}</button>`:''}<button class="cta" id="make">${t('newg')}</button><button class="cta alt" id="tojoin">${t('join')}</button><button class="link" id="how">${t('how')}</button>${langs()}`);
+ panel(`${ses||err?'':`<p class="lema">${t('tag')}</p>`}${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<div class="escala">${ses?`<button class="cta alt fina" id="resume">${esc(t('resume',ses.code))}</button>`:''}<button class="cta gorda" id="make">${ART.flotador()}<span>${t('newg')}</span></button><button class="cta alt" id="tojoin">${t('join')}</button></div><div class="pie"><button id="how"><i>?</i>${t('how')}</button>${langs(true)}</div>`);
  $('make').onclick=()=>form(false);$('tojoin').onclick=()=>form(true);
  $('how').onclick=()=>{document.body.classList.remove('portada');panel(`<h2>${t('how')}</h2>${RULES()}<button class="cta" id="bk">${t('back')}</button>`);$('bk').onclick=()=>home()};
  if(ses)$('resume').onclick=()=>ses.role==='host'?hostGame('',ses):joinGame(ses.code,ses.name)}
