@@ -1,6 +1,6 @@
 # A Pique
 
-Juego de cartas de bazas para 2 a 8 personas, cada una con su móvil. Dices cuántas bazas vas a ganar: si fallas, entra agua. Cuando un barco llega a 6 goteras se va a pique y gana quien tenga menos. En español e inglés.
+Juego de cartas de bazas para 2 a 8 personas, cada una con su móvil. Dices cuántas bazas vas a ganar: si fallas, entra agua. Cuando un barco llega a 6 goteras se va a pique y gana quien tenga menos. En español y en inglés, donde se llama **Sunk**.
 
 Es un juego original de Myrmidon Games basado en la mecánica tradicional de la pocha.
 

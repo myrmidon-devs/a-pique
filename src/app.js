@@ -17,8 +17,8 @@ const fixCode=t=>String(t||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 let UID=load('ap-uid');if(!UID){UID=rid();store('ap-uid',UID)}
 
-/* Textos del juego. Para cambiar el nombre en inglés, edita NOMBRE.en */
-const NOMBRE={es:'A Pique',en:'A Pique'};
+/* Textos del juego. El rótulo dibujado de cada idioma está en art.js */
+const NOMBRE={es:'A Pique',en:'Sunk'};
 const s1=(n,a,b)=>n+' '+(Math.abs(n)===1?a:b),bz=n=>s1(n,'baza','bazas'),gt=n=>s1(n,'gotera','goteras'),tk=n=>s1(n,'trick','tricks'),lk=n=>s1(n,'leak','leaks');
 const TXT={
 es:{
@@ -331,7 +331,7 @@ const askName=()=>{const n=clean($('name').value);if(!n){$('name').focus();$('na
 const nameField=()=>`<label for="name">${t('yourname')}</label><input id="name" maxlength="12" autocomplete="off" value="${esc(load('ap-name')||'')}">`;
 function scene(){
  document.body.className='inicio';backdrop('calma',470);helping=false;cur='';
- V={P:[{n:'',lk:0,won:0,bid:null,on:true}],turn:-1,you:0};$('tr').innerHTML=`<div class="logo">${ART.logo()}</div>`+boat(0);V=null;
+ V={P:[{n:'',lk:0,won:0,bid:null,on:true}],turn:-1,you:0};$('tr').innerHTML=`<div class="logo">${ART.logo(0,LANG==='en')}</div>`+boat(0);V=null;
  $('fleet').innerHTML=$('me').innerHTML=$('hand').innerHTML='';$('msg').textContent=''}
 function home(err){
  scene();document.body.classList.add('portada');const ses=load('ap-ses');
