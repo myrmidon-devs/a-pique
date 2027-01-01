@@ -6,7 +6,7 @@ Es un juego original de Myrmidon Games basado en la mecánica tradicional de la 
 
 ## Publicarlo
 
-`index.html` lleva todo dentro: se sube tal cual a cualquier alojamiento estático. Las tipografías se cargan de Google Fonts y la conexión, de PeerJS (jsDelivr).
+`index.html` lleva todo dentro: se sube tal cual a cualquier alojamiento estático. Las tipografías se cargan de Google Fonts.
 
 ## Cambiar algo
 
@@ -22,6 +22,7 @@ El nombre en cada idioma está en `NOMBRE`, dentro de `src/app.js`. El rótulo d
 
 ## Partida en línea
 
-Quien crea la partida reparte y lleva la cuenta; los demás entran con un código de 5 letras o con el enlace `https://vuestra-web/a-pique/#CODIGO`. Cada móvil recibe solo sus cartas. La conexión usa el servidor público y gratuito de PeerJS, sin garantía de servicio.
+Quien crea la partida reparte y lleva la cuenta; los demás entran con un código de 5 letras o con el enlace `https://vuestra-web/a-pique/#CODIGO`. Cada móvil recibe solo sus cartas. Los mensajes van por un servidor MQTT público y gratuito, como en La Urna, cifrados con una clave que sale del código. No hay garantía de servicio: para un uso serio, cambia `BROKERS` en `src/app.js` por uno vuestro.
 
 Para probarlo entre pestañas, sin internet: `python3 -m http.server` y abre `http://localhost:8000/?red=local`.
+Con internet de verdad en un solo ordenador: abre dos pestañas con `?prueba=1` y `?prueba=2`.

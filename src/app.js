@@ -30,7 +30,7 @@ round:(r,n,e)=>`Ronda ${r}, ${n} cartas. Evento: ${t('ev')[e][0]}. ${t('ev')[e][
 choosing:n=>`${n} está eligiendo su número`,lastbid:(n,x)=>`Eres el último: no puedes decir ${n}, porque la suma daría justo ${x}`,yourbid:'Te toca: di cuántas bazas ganarás',sum:(a,b)=>`Entre todos queréis ganar ${a} y se juegan ${b}`,
 passing:'Esperando a que todos pasen carta',passto:n=>`Elige una carta para ${n}`,got:(n,c)=>`${n} te pasa un ${c}`,plays:n=>`Juega ${n}`,playx2:'Te toca: esta baza vale doble',play:'Te toca: elige una carta',trickto:n=>`Baza para ${n}`,trickme:'Te llevas la baza',
 opening:'Abriendo la partida…',entering:c=>`Entrando en ${c}…`,noans:'No hay respuesta. Revisa el código y que el anfitrión tenga el juego abierto.',recon:'Reconectando… Comprueba que el anfitrión tiene el juego abierto.',
-nogame:'No hay ninguna partida con ese código.',nolib:'No se ha podido cargar la conexión. Revisa internet y recarga.',noconn:'No se ha podido conectar. Revisa internet y prueba otra vez.',
+noconn:'No se ha podido conectar. Revisa internet y prueba otra vez.',
 nobid:'sin apuesta',high:n=>`Alta: ${n}`,howmany:'¿Cuántas bazas ganarás?',bidA:n=>`Apostar ${n}`,need:n=>`Te ${n===1?'falta':'faltan'} ${bz(n)}`,over:n=>`Te ${n===1?'sobra':'sobran'} ${bz(n)}`,exact:'Vas clavado: no ganes ninguna más',
 off:n=>`${n} no tiene conexión.`,sub:'Que juegue solo',cardA:n=>`Carta ${n}`,wait:n=>`Esperando a que ${n} continúe…`,code:'Código de la partida',share:'Compartir enlace',you:'tú',bot:'automático',offl:'sin conexión',kick:'Quitar',kickA:n=>`Quitar a ${n}`,addbot:'Añadir rival automático',waitp:'Esperando jugadores…',start:n=>`Empezar con ${n}`,closeg:'Cerrar partida',leave:'Salir',
 tie:n=>`Empatan ${n}`,youwin:'¡Ganas la travesía!',wins:n=>`Gana ${n}`,wreck:n=>`¡Naufragio! A pique: ${n}`,nailed:'¡Clavado!',water:'Entra agua',said:(a,b)=>`Dijo ${a}, ganó ${b}`,plug:'tapa una',dry:'Seco',again:'Otra partida',next:'Siguiente ronda',inforules:'Info y normas',
@@ -50,7 +50,7 @@ round:(r,n,e)=>`Round ${r}, ${n} cards. Event: ${t('ev')[e][0]}. ${t('ev')[e][1]
 choosing:n=>`${n} is choosing a number`,lastbid:(n,x)=>`You are last: you can't say ${n}, because the total would be exactly ${x}`,yourbid:'Your turn: how many tricks will you win?',sum:(a,b)=>`Together you want ${a}, and there are ${b}`,
 passing:'Waiting for everyone to pass a card',passto:n=>`Choose a card for ${n}`,got:(n,c)=>`${n} gives you a ${c}`,plays:n=>`${n} to play`,playx2:'Your turn: this trick counts double',play:'Your turn: choose a card',trickto:n=>`Trick to ${n}`,trickme:'You win the trick',
 opening:'Opening the game…',entering:c=>`Joining ${c}…`,noans:'No answer. Check the code and that the host has the game open.',recon:'Reconnecting… Check that the host has the game open.',
-nogame:'There is no game with that code.',nolib:'The connection could not load. Check your internet and reload.',noconn:'Could not connect. Check your internet and try again.',
+noconn:'Could not connect. Check your internet and try again.',
 nobid:'no call yet',high:n=>`High: ${n}`,howmany:'How many tricks will you win?',bidA:n=>`Call ${n}`,need:n=>`You need ${s1(n,'more trick','more tricks')}`,over:n=>`You are ${tk(n)} over`,exact:'Spot on: don\'t win any more',
 off:n=>`${n} is offline.`,sub:'Let the computer play',cardA:n=>`Card ${n}`,wait:n=>`Waiting for ${n} to continue…`,code:'Game code',share:'Share link',you:'you',bot:'computer',offl:'offline',kick:'Remove',kickA:n=>`Remove ${n}`,addbot:'Add a computer rival',waitp:'Waiting for players…',start:n=>`Start with ${n}`,closeg:'Close game',leave:'Leave',
 tie:n=>`Tie: ${n}`,youwin:'You win the voyage!',wins:n=>`${n} wins`,wreck:n=>`Shipwreck! Sunk: ${n}`,nailed:'Spot on!',water:'Taking on water',said:(a,b)=>`Called ${a}, won ${b}`,plug:'patches one',dry:'Dry',again:'Play again',next:'Next round',inforules:'Info and rules',
@@ -69,24 +69,56 @@ const tr=m=>Array.isArray(m)&&Object.hasOwn(TXT.es,m[0])?String(t(m[0],...m.slic
 function setLang(l){if(TXT[l]){LANG=l;store('ap-lang',l)}document.documentElement.lang=LANG;document.title=NOMBRE[LANG];document.querySelector('meta[name=description]').content=t('desc');$('menu').textContent=t('info');$('menu').setAttribute('aria-label',t('infoA'));$('parte').setAttribute('aria-label',t('infoA'))}
 const langs=()=>`<div class="langs" role="group" aria-label="${t('lang')}">${[['es','Español'],['en','English']].map(([k,n])=>`<button data-lang="${k}" lang="${k}" aria-pressed="${k===LANG}">${n}</button>`).join('')}</div>`;
 
-/* ---------- red: cada conexión tiene send() y close() ---------- */
-const PRE='a-pique-cartas-v1-';
-const wrap=c=>({send:m=>{try{c.open&&c.send(m)}catch(e){}},close:()=>{try{c.close()}catch(e){}}});
-const peerNet={
- host(code,cb){
-  if(!window.Peer){cb.err('sin-libreria');return{close(){}}}
-  const p=new Peer(PRE+code);let dead=false;
-  p.on('open',()=>cb.open());
-  p.on('connection',c=>{const w=wrap(c);c.on('data',m=>cb.msg(w,m));c.on('close',()=>cb.close(w));c.on('error',()=>cb.close(w))});
-  p.on('disconnected',()=>setTimeout(()=>{if(!dead&&!p.destroyed)try{p.reconnect()}catch(e){}},1500));
-  p.on('error',e=>cb.err(e.type));
-  return{close(){dead=true;p.destroy()}}},
- join(code,cb){
-  if(!window.Peer){cb.err('sin-libreria');return{send(){},close(){}}}
-  const p=new Peer();let w=null;
-  p.on('open',()=>{const c=p.connect(PRE+code,{reliable:true});w=wrap(c);c.on('open',()=>cb.open());c.on('data',m=>cb.msg(m));c.on('close',()=>cb.close())});
-  p.on('error',e=>cb.err(e.type));
-  return{send:m=>w?.send(m),close:()=>p.destroy()}}};
+/* ---------- red ----------
+   Mismo sistema que La Urna: los mensajes pasan por un servidor MQTT público, cifrados con una
+   clave que sale del código. No hay conexión directa entre móviles, así que funciona con datos y wifi.
+   Para no depender de terceros, cambia BROKERS por un servidor propio. */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const u8=new TextEncoder(),t8=new TextDecoder(),hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const brokerOf=c=>c.charCodeAt(0)%BROKERS.length;
+async function cifra(code){
+ const base=await crypto.subtle.importKey('raw',u8.encode(code),'PBKDF2',false,['deriveBits','deriveKey']);
+ const prm=s=>({name:'PBKDF2',hash:'SHA-256',iterations:150000,salt:u8.encode('a-pique/'+s)});
+ const key=await crypto.subtle.deriveKey(prm('clave'),base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const sala=hex(new Uint8Array(await crypto.subtle.deriveBits(prm('sala'),base,80)));
+ return{sala,
+  async cierra(m){const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u8.encode(JSON.stringify(m)))),o=new Uint8Array(12+d.length);o.set(iv);o.set(d,12);return o},
+  async abre(b){return JSON.parse(t8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12))))}}}
+/* paquete MQTT 3.1.1: tipo, longitud variable y contenido */
+function paquete(tipo,...ps){let n=ps.reduce((a,p)=>a+p.length,0);const h=[tipo];do{h.push(n%128|(n>=128?128:0));n=Math.floor(n/128)}while(n);const o=new Uint8Array(h.length+ps.reduce((a,p)=>a+p.length,0));o.set(h);let i=h.length;for(const p of ps){o.set(p,i);i+=p.length}return o}
+const campo=s=>{const b=u8.encode(s);return Uint8Array.of(b.length>>8,b.length&255,...b)};
+/* enlace con el servidor; se rehace solo si se corta. Conserva el orden de los mensajes */
+function enlace(code,buzon,cb){
+ let ws=null,lista=false,cerrado=false,fallos=0,oido=0,rt=0,c=null,sale=Promise.resolve(),entra=Promise.resolve();
+ const conecta=()=>{
+  if(cerrado)return;clearTimeout(rt);let buf=new Uint8Array(0),s;
+  try{s=ws=new WebSocket(BROKERS[brokerOf(code)],'mqtt')}catch(e){cb.err('red');return}
+  oido=Date.now();s.binaryType='arraybuffer';
+  s.onopen=()=>s.send(paquete(0x10,campo('MQTT'),Uint8Array.of(4,2,0,30),campo('apique-'+rid().slice(0,14))));
+  s.onmessage=e=>{
+   oido=Date.now();const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;
+   for(;;){
+    let n=0,i=1,sh=0,b=128;while(b&128){if(i>=buf.length||i>4)return;b=buf[i++];n+=(b&127)<<sh;sh+=7}
+    if(buf.length<i+n)return;
+    const tipo=buf[0]>>4,qos=buf[0]>>1&3,x=buf.slice(i,i+n);buf=buf.slice(i+n);
+    if(tipo===2){if(x[1]===0)s.send(paquete(0x82,Uint8Array.of(0,1),campo(c.sala0+buzon),Uint8Array.of(0)));else s.close()}
+    else if(tipo===9){lista=true;fallos=0;cb.open()}
+    else if(tipo===3){const d=x.slice(2+(x[0]<<8|x[1])+(qos?2:0));entra=entra.then(()=>c.abre(d)).then(m=>{if(!cerrado)cb.msg(m)}).catch(()=>{})}}};
+  s.onclose=()=>{if(ws!==s)return;lista=false;if(cerrado)return;if(++fallos>2)cb.err('red');if(!cerrado)rt=setTimeout(conecta,Math.min(8000,500*2**fallos))};
+  s.onerror=()=>s.close()};
+ const rehace=()=>{const v=ws;ws=null;lista=false;v?.close();conecta()};
+ const ping=setInterval(()=>{if(lista&&ws?.readyState===1)ws.send(paquete(0xc0));if(ws&&Date.now()-oido>25000)rehace()},10000);
+ const despierta=()=>{if(c&&!document.hidden&&(!ws||ws.readyState>1||Date.now()-oido>12000))rehace()};
+ document.addEventListener('visibilitychange',despierta);addEventListener('online',despierta);
+ cifra(code).then(k=>{c=k;c.sala0='apique/1/'+k.sala+'/';conecta()}).catch(()=>cb.err('red'));
+ return{send(a,m){sale=sale.then(()=>c.cierra(m)).then(d=>{if(lista&&ws?.readyState===1)ws.send(paquete(0x30,campo(c.sala0+a),d))}).catch(()=>{})},
+  close(){cerrado=true;clearInterval(ping);clearTimeout(rt);document.removeEventListener('visibilitychange',despierta);removeEventListener('online',despierta);ws?.close()}}}
+const mqttNet={
+ host(code,cb){const cs={},l=enlace(code,'h',{open:cb.open,err:cb.err,msg(m){
+   const f=String(m?.f||'');if(!/^[a-z0-9]{8,40}$/.test(f))return;
+   cs[f]??={send:d=>l.send('g/'+f,d),close(){}};cb.msg(cs[f],m.d)}});return l},
+ join(code,cb){const yo=rid(),l=enlace(code,'g/'+yo,cb);return{send:d=>l.send('h',{f:yo,d}),close:()=>l.close()}}};
+const PRE='a-pique-v1-';
 const localNet={
  host(code,cb){
   const ch=new BroadcastChannel(PRE+code),cs={};
@@ -99,7 +131,7 @@ const localNet={
   ch.onmessage=({data:{to,d}})=>{if(to===me)d==='+'?cb.open():cb.msg(d)};
   ch.postMessage({to:'H',from:me,d:'+'});
   return{send:m=>ch.postMessage({to:'H',from:me,d:m}),close(){ch.postMessage({to:'H',from:me,d:'-'});ch.close()}}}};
-const net=LOCAL?localNet:peerNet;
+const net=LOCAL?localNet:mqttNet;
 
 /* ---------- anfitrión: reparte, arbitra y manda a cada uno solo lo suyo ---------- */
 let role=null,G=null,link=null,game=0,qid=0,goNext=null,timer=0;
@@ -111,7 +143,7 @@ function view(i){
  return{code:G.code,phase:G.phase,you:i,R:G.R,parte:G.parte,size:G.size,total:total(),trick:G.trick,win:G.win,turn:G.turn,msg:me.m||G.msg,hand:me.hand,
   ask:me.q?{id:me.q.id,k:me.q.k,no:me.q.no}:null,rows:G.rows,
   P:G.P.map((p,j)=>({n:p.n,lk:p.lk,won:p.won,bid:G.secret&&j!==i&&p.bid!=null?'?':p.bid,on:online(p,j),bot:p.bot,top:G.phase==='play'&&is('faro')&&p.hand.length?Math.max(...p.hand):0}))}}
-function push(){G.P.forEach((p,i)=>{if(i===0)render(view(0));else p.conn?.send({t:'v',v:view(i)})})}
+function push(){G.P.forEach((p,i)=>{if(i===0)render(view(0));else if(p.conn){p.seq=(p.seq|0)+1;p.conn.send({t:'v',v:view(i),s:p.seq})}})}
 const keep=()=>store('ap-ses',{role:'host',code:G.code,g:{on:G.phase!=='lobby',R:G.R,lead:G.lead,P:G.P.map(p=>({n:p.n,uid:p.uid,bot:p.bot,lk:p.lk}))}});
 
 /* rivales automáticos: solo usan su mano y lo que está a la vista */
@@ -213,39 +245,41 @@ function hostGame(name,ses){
      let n=clean(m.n)||'Jugador',b=n,k=2;while(G.P.some(x=>x.n===n))n=b.slice(0,10)+' '+k++;
      p=seat(n,uid);G.P.push(p)}
     p.conn=c;p.seen=Date.now();p.bot=false;keep();push();return}
-   if(!p)return;p.seen=Date.now();
-   if(m.t==='p')return c.send({t:'p'});
+   if(!p){if(m.t==='p')c.send({t:'re'});return}
+   p.seen=Date.now();
+   if(m.t==='p')return c.send(m.s===p.seq?{t:'p'}:{t:'v',v:view(G.P.indexOf(p)),s:p.seq});
    if(m.t==='bye'){p.conn=null;if(G.phase==='lobby'){G.P.splice(G.P.indexOf(p),1);keep()}push();return}
    if(m.t==='ans')handle(G.P.indexOf(p),m)},
   close(c){const p=G.P.find(x=>x.conn===c);if(p){p.conn=null;push()}},
   err(e){
    if(opened)return;
    link?.close();
-   if(e==='unavailable-id'){if(!ses)G.code=newCode();if(++tries<15){setTimeout(()=>role==='host'&&go(),ses?3000:200);return}}
+   if(!ses&&++tries<3){const b=brokerOf(G.code);do G.code=newCode();while(brokerOf(G.code)===b);setTimeout(()=>role==='host'&&go(),200);return}
    role=null;home(why(e))}})};
  go()}
 
 /* ---------- invitado ---------- */
-let last=0,ever=false;
+let last=0,ever=false,seq=0,pend=null;
 function joinGame(code,name){
- role='guest';ever=false;last=Date.now();let fails=0;
+ role='guest';ever=false;last=Date.now();
  const go=()=>{
   link?.close();const mine={};joinGame.cur=mine;
   link=net.join(code,{
    open(){if(joinGame.cur===mine)link.send({t:'hi',uid:UID,n:name})},
    msg(m){
     if(joinGame.cur!==mine||!m)return;last=Date.now();
-    if(m.t==='v'){if(!ever){ever=true;awake()}fails=0;store('ap-ses',{role:'guest',code,name});render(m.v)}
+    if(m.t==='re')link.send({t:'hi',uid:UID,n:name});
+    if(m.t==='v'){seq=m.s;if(!ever){ever=true;awake()}store('ap-ses',{role:'guest',code,name});render(m.v)}
     if(m.t==='no'){quit();home(tr(m.m))}},
    close(){if(joinGame.cur===mine)last=0},
-   err(e){if(joinGame.cur!==mine)return;if(!ever&&(e!=='peer-unavailable'||++fails>2)){quit(true);home(why(e))}else last=0}})};
+   err(e){if(joinGame.cur!==mine)return;if(!ever){quit(true);home(why(e))}}})};
  busy(t('entering',code));go();let began=Date.now(),retry=Date.now();
  timer=setInterval(()=>{
-  link?.send({t:'p'});
+  link?.send({t:'p',s:seq});if(pend&&V?.ask?.id===pend.q)link?.send(pend);
   if(Date.now()-last>11000&&Date.now()-retry>6000){retry=Date.now();
-   if(!ever&&Date.now()-began>30000){quit(true);home(t('noans'));return}
+   if(!ever&&Date.now()-began>20000){quit(true);home(t('noans'));return}
    if(ever)busy(t('recon'),true);go()}},3000)}
-const why=e=>e==='peer-unavailable'?t('nogame'):e==='sin-libreria'?t('nolib'):t('noconn');
+const why=()=>t('noconn');
 function quit(keepSes){clearInterval(timer);game++;goNext=null;joinGame.cur=null;const l=link;link=null;if(role==='guest')l?.send({t:'bye'});
  if(role==='host')G.P.forEach(p=>p.conn?.send({t:'no',m:['closed']}));
  setTimeout(()=>l?.close(),300);role=null;G=null;V=null;if(!keepSes)store('ap-ses',null)}
@@ -288,7 +322,7 @@ function paint(){
 let cur='';
 function panel(h){if(cur===h&&!$('ov').hidden)return;cur=h;$('box').innerHTML=h;$('ov').hidden=false}
 function busy(x,ses){helping=false;panel(`<h2>${t('moment')}</h2><p>${esc(x)}</p><button class="link" data-do="${ses?'pause':'leave'}">${t('leave')}</button>`)}
-const answer=v=>{if(V?.ask&&V.ask.id!==sent){const q=sent=V.ask.id;act({t:'ans',q,v});if(role==='guest'){paint();setTimeout(()=>{if(V?.ask?.id===q&&sent===q){sent=0;if(!helping)paint()}},4000)}}};
+const answer=v=>{if(V?.ask&&V.ask.id!==sent){const q=sent=V.ask.id;const m={t:'ans',q,v};act(m);if(role==='guest'){pend=m;paint();setTimeout(()=>{if(V?.ask?.id===q&&sent===q){sent=0;if(!helping)paint()}},15000)}}};
 $('me').onclick=e=>{const b=e.target.closest('[data-b]'),s=e.target.closest('[data-sub]');if(b&&!b.disabled)answer(+b.dataset.b);if(s)act({t:'sub',i:+s.dataset.sub})};
 $('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&V?.ask&&V.ask.k!=='bid')answer(+b.dataset.c)};
 $('box').onclick=async e=>{
