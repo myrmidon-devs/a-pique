@@ -56,6 +56,9 @@ header{display:flex;gap:10px;align-items:center;padding:10px 14px 4px}
 .inicio header,.inicio #fleet,.inicio #me,.inicio #hand,.inicio #msg{display:none}.inicio #app{grid-template-rows:minmax(0,1fr)}.inicio #table{justify-content:flex-start;padding-top:5vh}.inicio #tr{display:block;text-align:center}
 .logo{width:min(84vw,52vh,450px);margin:0 auto}.inicio #tr .boat{position:fixed;left:50%;bottom:46vh;width:min(54vw,26vh);max-width:none;transform:translateX(-50%)}.inicio #tr .boat>svg{max-height:none}.inicio .boat .nm,.inicio .boat .lk{display:none}
 .inicio #ov{background:none}.portada #box{background:none;box-shadow:none;color:var(--bone);color-scheme:dark;text-align:center}.portada #box p{font-weight:700;font-size:17px;text-shadow:0 1px 4px #0009}.portada .err{text-shadow:none!important}
+/* la misma letra del rótulo en nombres, avisos, etiquetas y enlaces */
+.nm,.faro,.pl,#msg,.sd,.offmsg button,.link,.langs button,.kick,#box label,#box summary,.row>span b,.ih span,.ahora b,.ex b{font-family:var(--h);font-weight:400;letter-spacing:.025em}
+.nm,.pl{font-size:14px}#msg{font-size:17px}.sd{font-size:20px}.link{font-size:18px}#box label,#box summary{font-size:18px}.row>span b{font-size:19px}.langs button{font-size:17px}.ih span{font-size:18px}
 @media(max-height:620px){.boat>svg{max-height:80px}#hand{min-height:110px;padding-top:12px}#hand .card{max-width:66px}#tr{min-height:84px}.pl{flex-basis:50px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>

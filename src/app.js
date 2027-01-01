@@ -5,7 +5,8 @@ const COL=['#e8604a','#f0b94a','#7cc4b0','#e59ab4','#8fb7de','#f1e3c4','#b79ad6'
 const BOTS=['Nerea','Bruno','Iria','Teo','Vega','Lúa','Gael'];
 const EV=['calma','baja','niebla','temporal','viento','resaca','puerto','faro'];
 const LOCAL=new URLSearchParams(location.search).get('red')==='local'; // pruebas entre pestañas, sin internet
-const db=LOCAL?sessionStorage:localStorage;
+// ?prueba permite ser otro jugador en otra pestaña del mismo navegador, con la conexión real
+const db=LOCAL||new URLSearchParams(location.search).has('prueba')?sessionStorage:localStorage;
 const load=k=>{try{return JSON.parse(db.getItem(k))}catch(e){return null}};
 const store=(k,v)=>{try{v==null?db.removeItem(k):db.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
