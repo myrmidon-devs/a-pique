@@ -20,52 +20,56 @@ let UID=load('ap-uid');if(!UID){UID=rid();store('ap-uid',UID)}
 
 /* Textos del juego. El rótulo dibujado de cada idioma está en art.js */
 const NOMBRE={es:'A Pique',en:'Sunk'};
-const s1=(n,a,b)=>n+' '+(Math.abs(n)===1?a:b),bz=n=>s1(n,'baza','bazas'),gt=n=>s1(n,'gotera','goteras'),tk=n=>s1(n,'trick','tricks'),lk=n=>s1(n,'leak','leaks');
+const s1=(n,a,b)=>n+' '+(Math.abs(n)===1?a:b),bz=n=>s1(n,'baza','bazas'),gt=n=>s1(n,'grieta','grietas'),tk=n=>s1(n,'trick','tricks'),lk=n=>s1(n,'crack','cracks');
 const TXT={
 es:{
 
-nowhost:'Ahora eres el anfitrión',newhost:n=>`${n} es ahora el anfitrión`,tomo:'Seguir sin el anfitrión',sure:c=>`¿Salir de la partida ${c}?`,sureh:'Si hay alguien más conectado, pasará a ser el anfitrión y la ronda empezará de nuevo.',sureg:'Los demás siguen jugando. Tu barco lo llevará el móvil.',stay:'Me quedo',del:c=>`Borrar la partida ${c}`,ev:[['Mar en calma','Todo normal: gana la carta más alta.'],['Marea baja','Al revés: el número más bajo gana la baza.'],['Niebla','Dices tu número sin ver el de los demás. Luego se enseñan.'],['Temporal','Los fallos cuentan el doble: dos goteras por cada uno.'],['Viento cruzado','Tras decir tu número, das una carta al siguiente y te dan otra.'],['Resaca','La última baza vale por 2.'],['Puerto seguro','Si aciertas tu número, te quitas una gotera.'],['Faro encendido','Ves la carta más alta de cada rival.']],
+tetoca:'¡Te toca!',
+apique:'¡A pique!',atierra:'¡Tierra!',ganastu:'¡Has ganado!',salta:'Toca para saltar',
+nowhost:'Ahora eres el anfitrión',newhost:n=>`${n} es ahora el anfitrión`,tomo:'Seguir sin el anfitrión',sure:c=>`¿Salir de la partida ${c}?`,sureh:'Si hay alguien más conectado, pasará a ser el anfitrión y la ronda empezará de nuevo.',sureg:'Los demás siguen jugando. Tu barco lo llevará el móvil.',stay:'Me quedo',del:c=>`Borrar la partida ${c}`,ev:[['Mar en calma','Todo normal: gana la carta más alta.'],['Marea baja','Al revés: el número más bajo gana la baza.'],['Niebla','Dices tu número sin ver el de los demás. Luego se enseñan.'],['Temporal','Los fallos cuentan el doble: dos grietas por cada uno.'],['Viento cruzado','Tras decir tu número, das una carta al siguiente y te dan otra.'],['Resaca','La última baza de la ronda cuenta como 2.'],['Puerto seguro','Si aciertas tu número, tapas una grieta.'],['Faro encendido','Ves la carta más alta de cada rival.']],
 desc:'Juego de cartas de bazas para 2 a 8 personas, cada una con su móvil.',info:'Info',infoA:'Info: normas de esta ronda y ejemplo',leaks:gt,
 kicked:'El anfitrión te ha sacado de la partida.',noenter:'No se ha podido entrar.',started:'Esa partida ya ha empezado.',full:'La partida está llena.',
 round:(r,n,e)=>`Ronda ${r}, ${n} cartas. Evento: ${t('ev')[e][0]}. ${t('ev')[e][1]}`,
 choosing:n=>`${n} está eligiendo su número`,lastbid:(n,x)=>`Eres el último: no puedes decir ${n}, porque la suma daría justo ${x}`,yourbid:'Te toca: di cuántas bazas ganarás',sum:(a,b)=>`Entre todos queréis ganar ${a} y se juegan ${b}`,
-passing:'Esperando a que todos pasen carta',passto:n=>`Elige una carta para ${n}`,got:(n,c)=>`${n} te pasa un ${c}`,plays:n=>`Juega ${n}`,playx2:'Te toca: esta baza vale doble',play:'Te toca: elige una carta',trickto:n=>`Baza para ${n}`,trickme:'Te llevas la baza',
+passing:'Esperando a que todos pasen carta',passto:n=>`Elige una carta para ${n}`,got:(n,c)=>`${n} te pasa un ${c}`,plays:n=>`Juega ${n}`,playx2:'Última baza: ¡quien la gane se apunta 2!',play:'Te toca: elige una carta',trickto:n=>`Baza para ${n}`,trickme:'Te llevas la baza',
 opening:'Abriendo la partida…',entering:c=>`Entrando en ${c}…`,noans:'No hay respuesta. Revisa el código y que el anfitrión tenga el juego abierto.',recon:'Reconectando… Comprueba que el anfitrión tiene el juego abierto.',
 noconn:'No se ha podido conectar. Revisa internet y prueba otra vez.',
 nobid:'sin apuesta',high:n=>`Alta: ${n}`,howmany:'¿Cuántas bazas ganarás?',bidA:n=>`Apostar ${n}`,need:n=>`Te ${n===1?'falta':'faltan'} ${bz(n)}`,over:n=>`Te ${n===1?'sobra':'sobran'} ${bz(n)}`,exact:'Vas clavado: no ganes ninguna más',
 off:n=>`${n} no tiene conexión.`,sub:'Que juegue solo',cardA:n=>`Carta ${n}`,wait:n=>`Esperando a que ${n} continúe…`,code:'Código de la partida',share:'Compartir enlace',you:'tú',bot:'automático',offl:'sin conexión',kick:'Quitar',kickA:n=>`Quitar a ${n}`,addbot:'Añadir rival automático',waitp:'Esperando jugadores…',start:n=>`Empezar con ${n}`,leave:'Salir',
-tie:n=>`Empatan ${n}`,youwin:'¡Ganas la travesía!',wins:n=>`Gana ${n}`,wreck:n=>`¡Naufragio! A pique: ${n}`,nailed:'¡Clavado!',water:'Entra agua',said:(a,b)=>`Dijo ${a}, ganó ${b}`,plug:'tapa una',dry:'Seco',again:'Otra partida',next:'Siguiente ronda',inforules:'Info y normas',
+tie:n=>`Empatan ${n}`,youwin:'¡Ganas la travesía!',wins:n=>`Gana ${n}`,wreck:n=>`¡Naufragio! A pique: ${n}`,nailed:'¡Clavado!',water:'Entra agua',said:(a,b)=>`Dijo ${a}, ganó ${b}`,plug:'tapa una',dry:'Intacto',again:'Otra partida',next:'Siguiente ronda',inforules:'Info y normas',
 moment:'Un momento',shareT:c=>`Entra en mi partida de ${NOMBRE.es}. Código: ${c}`,copied:'Enlace copiado',aloud:c=>`Di el código en voz alta: ${c}`,
-guia:[['Gana la carta más alta','Eso es ganar una baza. Ojo: un evento puede cambiarlo.'],['Di cuántas ganarás','Mira tus cartas y elige un número antes de jugar.'],['Acierta justo','Ni una más ni una menos. Cada fallo es una gotera.'],['Cada ronda, un evento','Cambia una norma. Toca uno para verlo.'],['¡Con 6 goteras, a pique!','Se acaba la partida. Gana quien tenga menos.']],
+guia:[['Gana la carta más alta','Eso es ganar una baza. Ojo: un evento puede cambiarlo.'],['Di cuántas ganarás','Mira tus cartas y elige un número antes de jugar.'],['Acierta justo','Ni una más ni una menos. Cada fallo es una grieta.'],['Cada ronda, un evento','Cambia una norma. Toca uno para verlo.'],['¡Con 6 grietas, a pique!','Se acaba la partida. Gana quien tenga menos.']],
 bocadillo:'Ganaré 2',dijo:'Dijo 2',gano:n=>`Ganó ${n}`,sig:'Siguiente',ant:'Anterior',ajugar:'¡Entendido!',paso:(a,b)=>`Paso ${a} de ${b}`,fina:'Letra pequeña',
 rules:[['Cartas por ronda:','3, 4, 5, 6, 5, 4 y vuelta a empezar.'],['El último en elegir número','no puede hacer que la suma cuadre con las bazas que hay. Así siempre falla alguien. Con Niebla no se aplica.'],['Barco con 1/2:','ha ganado 1 y dijo 2.']],
-ex:['Salen 21, 38, 9 y 46. Gana la baza el <b>46</b>, el más alto.','Salen 21, 38, 9 y 46. Gana la baza el <b>9</b>, el más bajo. Tus cartas bajas son las buenas.','Luis, Mar y Ana ya han dicho su número, pero tú solo ves «?». Eliges mirando únicamente tus cartas. Después se enseñan todos y se juega como siempre.','Dijiste 2 y ganaste 1. Fallas por 1, pero te llevas <b>2 goteras</b>.','Tienes 12, 41 y 57 y dices «ganaré 2». Regalas el 12 al siguiente y el anterior te da un 30. Juegas con 30, 41 y 57, y tu número <b>sigue siendo 2</b>.','Con 3 cartas hay 3 bazas, pero la última cuenta <b>como 2</b>. En total se reparten 4.','Tienes 3 goteras. Dijiste 2 y ganaste 2: aciertas y te quedas con <b>2 goteras</b>.','Debajo de cada barco ves su carta más alta. Si tu mejor carta es un 41, el rival del <b>49</b> puede ganarte.'],
+ex:['Salen 21, 38, 9 y 46. Gana la baza el <b>46</b>, el más alto.','Salen 21, 38, 9 y 46. Gana la baza el <b>9</b>, el más bajo. Tus cartas bajas son las buenas.','Luis, Mar y Ana ya han dicho su número, pero tú solo ves «?». Eliges mirando únicamente tus cartas. Después se enseñan todos y se juega como siempre.','Dijiste 2 y ganaste 1. Fallas por 1, pero te llevas <b>2 grietas</b>.','Tienes 12, 41 y 57 y dices «ganaré 2». Regalas el 12 al siguiente y el anterior te da un 30. Juegas con 30, 41 y 57, y tu número <b>sigue siendo 2</b>.','Quien gana la <b>última baza</b> se apunta <b>2</b> en vez de 1. Las demás valen 1, como siempre.<br><br><b>Dijiste 2</b> y solo ganas la última: ¡clavado!<br><b>Dijiste 1</b> y solo ganas la última: te pasas por 1.<br><br>Piensa bien qué carta te guardas para el final.','Tienes 3 grietas. Dijiste 2 y ganaste 2: aciertas y te quedas con <b>2 grietas</b>.','Debajo de cada barco ves su carta más alta. Si tu mejor carta es un 41, el rival del <b>49</b> puede ganarte.'],
 give:'Das',take:'Te dan',trickn:n=>`Baza ${n}`,lastt:'Última',
 plan:(b,w,d,low)=>`Dijiste ${b} y llevas ${w}. `+(d>0?`Te ${d===1?'falta':'faltan'} ${bz(d)}: te ayudan las cartas ${low?'bajas':'altas'}.`:(d===0?'Ya estás clavado':`Te has pasado por ${-d}`)+`: intenta no ganar más, con cartas ${low?'altas':'bajas'}.`),
-nres:'La ronda ha terminado. Mirad las goteras de cada uno.',nend:'La partida ha terminado. Gana quien tenga menos goteras.',nlob:'La partida aún no ha empezado.',nbid:(x,no)=>`<b>Te toca.</b> Di cuántas bazas vas a ganar, de 0 a ${x}.`+(no!=null?` No puedes decir ${no}: eres el último y la suma daría justo ${x}.`:''),npass:n=>`<b>Te toca.</b> Elige la carta que regalas a ${n}. Tu número no cambia.`,nplay:'<b>Te toca jugar una carta.</b>',nturn:n=>`Es el turno de ${n}.`,nlook:'Mira tus cartas y piensa cuántas bazas puedes ganar.',
+nres:'La ronda ha terminado. Mirad las grietas de cada uno.',nend:'La partida ha terminado. Gana quien tenga menos grietas.',nlob:'La partida aún no ha empezado.',nbid:(x,no)=>`<b>Te toca.</b> Di cuántas bazas vas a ganar, de 0 a ${x}.`+(no!=null?` No puedes decir ${no}: eres el último y la suma daría justo ${x}.`:''),npass:n=>`<b>Te toca.</b> Elige la carta que regalas a ${n}. Tu número no cambia.`,nplay:'<b>Te toca jugar una carta.</b>',nturn:n=>`Es el turno de ${n}.`,nlook:'Mira tus cartas y piensa cuántas bazas puedes ganar.',
 evof:n=>`Evento de la ronda ${n}`,evex:'Ejemplo de evento',example:'Ejemplo',now:'Ahora mismo',backg:'Volver al juego',leaveg:'Salir de la partida',
 typename:'Escribe tu nombre',yourname:'Tu nombre',tag:'Di cuántas bazas vas a ganar. Acierta y sigue seco; falla y entra agua.',resume:c=>`Volver a la partida ${c}`,newg:'Nueva partida',join:'Unirme con un código',how:'Cómo se juega',back:'Volver',joint:'Únete a la partida',codel:'Código',joinb:'Unirme',create:'Crear partida',lang:'Idioma'},
 en:{
 
-nowhost:'You are the host now',newhost:n=>`${n} is the host now`,tomo:'Carry on without the host',sure:c=>`Leave game ${c}?`,sureh:'If anyone else is connected, they become the host and the round starts again.',sureg:'The others keep playing. The computer takes over your boat.',stay:'Stay',del:c=>`Delete game ${c}`,ev:[['Calm sea','Nothing changes: the highest card wins.'],['Low tide','Reversed: the lowest number wins the trick.'],['Fog','You call your number without seeing the others. Then they are revealed.'],['Storm','Misses count double: two leaks for each one.'],['Crosswind','After calling your number, you give a card to the next player and get one too.'],['Undertow','The last trick counts as 2.'],['Safe harbour','Hit your number exactly and you patch one leak.'],['Lighthouse','You can see each rival\'s highest card.']],
+tetoca:'Your turn!',
+apique:'Going down!',atierra:'Land ahoy!',ganastu:'You win!',salta:'Tap to skip',
+nowhost:'You are the host now',newhost:n=>`${n} is the host now`,tomo:'Carry on without the host',sure:c=>`Leave game ${c}?`,sureh:'If anyone else is connected, they become the host and the round starts again.',sureg:'The others keep playing. The computer takes over your boat.',stay:'Stay',del:c=>`Delete game ${c}`,ev:[['Calm sea','Nothing changes: the highest card wins.'],['Low tide','Reversed: the lowest number wins the trick.'],['Fog','You call your number without seeing the others. Then they are revealed.'],['Storm','Misses count double: two cracks for each one.'],['Crosswind','After calling your number, you give a card to the next player and get one too.'],['Undertow','The last trick of the round counts as 2.'],['Safe harbour','Hit your number exactly and you patch one crack.'],['Lighthouse','You can see each rival\'s highest card.']],
 desc:'A trick-taking card game for 2 to 8 players, each on their own phone.',info:'Info',infoA:'Info: this round\'s rules and an example',leaks:lk,
 kicked:'The host removed you from the game.',noenter:'Could not join.',started:'That game has already started.',full:'The game is full.',
 round:(r,n,e)=>`Round ${r}, ${n} cards. Event: ${t('ev')[e][0]}. ${t('ev')[e][1]}`,
 choosing:n=>`${n} is choosing a number`,lastbid:(n,x)=>`You are last: you can't say ${n}, because the total would be exactly ${x}`,yourbid:'Your turn: how many tricks will you win?',sum:(a,b)=>`Together you want ${a}, and there are ${b}`,
-passing:'Waiting for everyone to pass a card',passto:n=>`Choose a card for ${n}`,got:(n,c)=>`${n} gives you a ${c}`,plays:n=>`${n} to play`,playx2:'Your turn: this trick counts double',play:'Your turn: choose a card',trickto:n=>`Trick to ${n}`,trickme:'You win the trick',
+passing:'Waiting for everyone to pass a card',passto:n=>`Choose a card for ${n}`,got:(n,c)=>`${n} gives you a ${c}`,plays:n=>`${n} to play`,playx2:'Last trick: whoever wins it scores 2!',play:'Your turn: choose a card',trickto:n=>`Trick to ${n}`,trickme:'You win the trick',
 opening:'Opening the game…',entering:c=>`Joining ${c}…`,noans:'No answer. Check the code and that the host has the game open.',recon:'Reconnecting… Check that the host has the game open.',
 noconn:'Could not connect. Check your internet and try again.',
 nobid:'no call yet',high:n=>`High: ${n}`,howmany:'How many tricks will you win?',bidA:n=>`Call ${n}`,need:n=>`You need ${s1(n,'more trick','more tricks')}`,over:n=>`You are ${tk(n)} over`,exact:'Spot on: don\'t win any more',
 off:n=>`${n} is offline.`,sub:'Let the computer play',cardA:n=>`Card ${n}`,wait:n=>`Waiting for ${n} to continue…`,code:'Game code',share:'Share link',you:'you',bot:'computer',offl:'offline',kick:'Remove',kickA:n=>`Remove ${n}`,addbot:'Add a computer rival',waitp:'Waiting for players…',start:n=>`Start with ${n}`,leave:'Leave',
-tie:n=>`Tie: ${n}`,youwin:'You win the voyage!',wins:n=>`${n} wins`,wreck:n=>`Shipwreck! Sunk: ${n}`,nailed:'Spot on!',water:'Taking on water',said:(a,b)=>`Called ${a}, won ${b}`,plug:'patches one',dry:'Dry',again:'Play again',next:'Next round',inforules:'Info and rules',
+tie:n=>`Tie: ${n}`,youwin:'You win the voyage!',wins:n=>`${n} wins`,wreck:n=>`Shipwreck! Sunk: ${n}`,nailed:'Spot on!',water:'Taking on water',said:(a,b)=>`Called ${a}, won ${b}`,plug:'patches one',dry:'Intact',again:'Play again',next:'Next round',inforules:'Info and rules',
 moment:'One moment',shareT:c=>`Join my ${NOMBRE.en} game. Code: ${c}`,copied:'Link copied',aloud:c=>`Read the code out loud: ${c}`,
-guia:[['The highest card wins','That is winning a trick. Watch out: an event can change it.'],['Call how many you\'ll win','Look at your cards and pick a number before playing.'],['Hit it exactly','Not one more, not one less. Each miss is a leak.'],['Every round, an event','It changes one rule. Tap one to see it.'],['6 leaks and you sink!','The game ends. Whoever has the fewest wins.']],
+guia:[['The highest card wins','That is winning a trick. Watch out: an event can change it.'],['Call how many you\'ll win','Look at your cards and pick a number before playing.'],['Hit it exactly','Not one more, not one less. Each miss is a crack.'],['Every round, an event','It changes one rule. Tap one to see it.'],['6 cracks and you sink!','The game ends. Whoever has the fewest wins.']],
 bocadillo:'I\'ll win 2',dijo:'Called 2',gano:n=>`Won ${n}`,sig:'Next',ant:'Previous',ajugar:'Got it!',paso:(a,b)=>`Step ${a} of ${b}`,fina:'Small print',
 rules:[['Cards per round:','3, 4, 5, 6, 5, 4, then start over.'],['The last player to call','can\'t make the total match the tricks available. That way someone always misses. This does not apply in Fog.'],['A boat showing 1/2:','has won 1 and called 2.']],
-ex:['The cards are 21, 38, 9 and 46. The <b>46</b> wins the trick because it is the highest.','The cards are 21, 38, 9 and 46. The <b>9</b> wins the trick because it is the lowest. Your low cards are the good ones.','Luis, Mar and Ana have already called, but you only see "?". You choose using just your own cards. Then all numbers are revealed and you play as usual.','You called 2 and won 1. You missed by 1, but you take <b>2 leaks</b>.','You have 12, 41 and 57 and call 2. You give the 12 to the next player, and the previous one gives you a 30. You play with 30, 41 and 57, and your number <b>is still 2</b>.','With 3 cards there are 3 tricks, but the last one counts <b>as 2</b>. That makes 4 in total.','You have 3 leaks. You called 2 and won 2: spot on, so you are left with <b>2 leaks</b>.','Under each boat you see its highest card. If your best card is a 41, the rival with the <b>49</b> can beat you.'],
+ex:['The cards are 21, 38, 9 and 46. The <b>46</b> wins the trick because it is the highest.','The cards are 21, 38, 9 and 46. The <b>9</b> wins the trick because it is the lowest. Your low cards are the good ones.','Luis, Mar and Ana have already called, but you only see "?". You choose using just your own cards. Then all numbers are revealed and you play as usual.','You called 2 and won 1. You missed by 1, but you take <b>2 cracks</b>.','You have 12, 41 and 57 and call 2. You give the 12 to the next player, and the previous one gives you a 30. You play with 30, 41 and 57, and your number <b>is still 2</b>.','Whoever wins the <b>last trick</b> scores <b>2</b> instead of 1. The others count 1, as usual.<br><br><b>You called 2</b> and win only the last one: spot on!<br><b>You called 1</b> and win only the last one: you are 1 over.<br><br>Think about which card you save for the end.','You have 3 cracks. You called 2 and won 2: spot on, so you are left with <b>2 cracks</b>.','Under each boat you see its highest card. If your best card is a 41, the rival with the <b>49</b> can beat you.'],
 give:'You give',take:'You get',trickn:n=>`Trick ${n}`,lastt:'Last',
 plan:(b,w,d,low)=>`You called ${b} and have won ${w}. `+(d>0?`You need ${s1(d,'more trick','more tricks')}: your ${low?'low':'high'} cards help.`:(d===0?'You are spot on':`You are ${-d} over`)+`: try not to win any more, using ${low?'high':'low'} cards.`),
-nres:'The round is over. Check everyone\'s leaks.',nend:'The game is over. Whoever has the fewest leaks wins.',nlob:'The game has not started yet.',nbid:(x,no)=>`<b>Your turn.</b> Call how many tricks you will win, from 0 to ${x}.`+(no!=null?` You can't say ${no}: you are last and the total would be exactly ${x}.`:''),npass:n=>`<b>Your turn.</b> Choose the card you give to ${n}. Your number does not change.`,nplay:'<b>Your turn to play a card.</b>',nturn:n=>`It is ${n}'s turn.`,nlook:'Look at your cards and think how many tricks you can win.',
+nres:'The round is over. Check everyone\'s cracks.',nend:'The game is over. Whoever has the fewest cracks wins.',nlob:'The game has not started yet.',nbid:(x,no)=>`<b>Your turn.</b> Call how many tricks you will win, from 0 to ${x}.`+(no!=null?` You can't say ${no}: you are last and the total would be exactly ${x}.`:''),npass:n=>`<b>Your turn.</b> Choose the card you give to ${n}. Your number does not change.`,nplay:'<b>Your turn to play a card.</b>',nturn:n=>`It is ${n}'s turn.`,nlook:'Look at your cards and think how many tricks you can win.',
 evof:n=>`Round ${n} event`,evex:'Sample event',example:'Example',now:'Right now',backg:'Back to the game',leaveg:'Leave the game',
 typename:'Type your name',yourname:'Your name',tag:'Call how many tricks you will win. Hit it and stay dry; miss and you take on water.',resume:c=>`Return to game ${c}`,newg:'New game',join:'Join with a code',how:'How to play',back:'Back',joint:'Join the game',codel:'Code',joinb:'Join',create:'Create game',lang:'Language'}};
 let LANG=load('ap-lang');if(!TXT[LANG])LANG=/^(es|ca|gl|eu)/i.test(navigator.language||'es')?'es':'en';
@@ -223,7 +227,7 @@ async function play(g){
    if(!live())return;
    G.P.forEach((p,i)=>{p.hand=p.hand.filter(c=>c!==out[i])});
    G.P.forEach((p,i)=>{const j=(i+N-1)%N;p.hand.push(out[j]);p.hand.sort((a,b)=>a-b);p.m=['got',G.P[j].n,out[j]]});
-   push();await wait(2200);if(!live())return;G.P.forEach(p=>p.m='')}
+   push();await wait(3600);if(!live())return;G.P.forEach(p=>p.m='')}
   let first=G.lead;
   for(let z=0;z<G.size;z++){
    G.trick=[];G.win=-1;const worth=is('resaca')&&z===G.size-1?2:1;
@@ -330,21 +334,51 @@ function boat(i){
  return `<div class="boat ${V.turn===i?'on':''} ${p.on?'':'off'}"><svg viewBox="0 0 120 112" role="img" aria-label="${esc(p.n)}: ${b||t('nobid')}, ${t('leaks',lk)}">${ART.boat(COL[(p.c??i)%8],b,Math.min(lk,MAX),i)}</svg><span class="nm">${esc(p.n)}</span><div class="lk">${Array.from({length:MAX},(_,k)=>ART.drop(k<lk)).join('')}</div>${p.top&&i!==V.you?`<div class="faro">${t('high',+p.top)}</div>`:''}</div>`}
 const dot=i=>`<svg viewBox="0 0 120 112" aria-hidden="true">${ART.boat(COL[(V?.P[i]?.c??i)%8])}</svg>`;
 function aviso(x){const e=$('aviso');e.textContent=x;e.className='on';clearTimeout(aviso.z);aviso.z=setTimeout(()=>e.className='',4500)}
-function render(v){if(V&&v.you&&V.P[0].n!==v.P[0].n&&V.code===v.code)aviso(t('newhost',v.P[0].n));V=v;document.body.className='';if(!helping)paint();else if($('ahora'))$('ahora').innerHTML=nowText()}
+/* final animado: se hunde quien llega a 6 y el ganador toca tierra. Se salta con un toque */
+let visto='',relojes=[];
+function cierraFinal(){relojes.forEach(clearTimeout);relojes=[];$('final').hidden=true;$('final').innerHTML=''}
+function final(v){
+ const min=Math.min(...v.P.map(p=>p.lk)),G1=v.P.filter(p=>p.lk===min),H=v.P.filter(p=>p.lk>=MAX),col=p=>COL[(p.c??v.P.indexOf(p))%8],nom=a=>a.map(p=>p.n).join(', ');
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!H.length)return;
+ const pon=(dib,a,b)=>{$('final').innerHTML=`<svg viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${dib}</svg><div class="ft" role="status"><strong>${esc(a)}</strong><span>${esc(b)}</span></div><em>${t('salta')}</em>`};
+ cierraFinal();$('final').hidden=false;
+ pon(ART.naufragio(H.map(col)),t('apique'),nom(H));
+ relojes=[setTimeout(()=>$('final').classList.add('tapa'),4300),setTimeout(()=>{pon(ART.tierra(G1.map(col)),t('atierra'),G1.length===1&&G1[0]===v.P[v.you]?t('ganastu'):t(G1.length>1?'tie':'wins',nom(G1)));$('final').classList.remove('tapa')},4600),setTimeout(cierraFinal,11500)]}
+$('final').onclick=()=>{$('final').classList.remove('tapa');cierraFinal()};
+/* cartas que pasan de un barco a otro (Viento cruzado) */
+let dada=null,porLlegar=0,llego=0,toque=0,salio=0;
+const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const barcoDe=i=>$('fleet').children[i<V.you?i:i-1]?.querySelector('svg');
+function vuela(c,de,a,entra,espera=0){
+ const e=document.createElement('div');e.className='vuelo';e.innerHTML=ART.card(+c);const W=Math.max(de.width,a.width);e.style.width=W+'px';document.body.append(e);
+ const H=W*1.48,pos=(q,k,g)=>`translate(${q.left+q.width/2-W/2}px,${q.top+q.height/2-H/2}px) scale(${k}) rotate(${g}deg)`,m={left:(de.left+a.left)/2,width:(de.width+a.width)/2,top:Math.min(de.top,a.top)+Math.abs(de.top-a.top)*.35,height:(de.height+a.height)/2};
+ const ch=.34;return e.animate([{transform:pos(de,entra?ch:1,0),opacity:entra?0:1},{transform:pos(de,entra?ch*1.5:1.16,entra?-8:-6),opacity:1,offset:.18},{transform:pos(m,entra?1.05:.95,entra?16:-18),opacity:1,offset:.6},{transform:pos(a,entra?1:ch,0),opacity:entra?1:.15}],{duration:950,delay:espera,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'}).finished.catch(()=>{}).then(()=>e.remove())}
+function manda1(c){const e=$('hand').querySelector(`[data-c="${c}"]`),b=barcoDe((V.you+1)%V.P.length);dada={c,R:V.R};if(!e||!b||quieto())return;salio=Date.now();vuela(c,e.getBoundingClientRect(),b.getBoundingClientRect(),false);b.parentNode.classList.add('recibe');setTimeout(()=>barcoDe((V?.you+1)%V?.P.length)?.parentNode.classList.add('recibe'),60)}
+function llega(c){
+ const e=$('hand').querySelector(`[data-c="${+c}"]`),b=barcoDe((V.you+V.P.length-1)%V.P.length);if(!e||!b||quieto())return;
+ const d=Math.max(0,900-(Date.now()-salio));e.style.visibility='hidden';porLlegar=+c;
+ vuela(c,b.getBoundingClientRect(),e.getBoundingClientRect(),true,d).then(()=>{porLlegar=0;const x=$('hand').querySelector(`[data-c="${+c}"]`);if(x){x.style.visibility='';x.classList.add('nueva')}})}
+function render(v){if(v.phase!=='end'){if(!$('final').hidden)cierraFinal();visto=''}if(V&&v.you&&V.P[0].n!==v.P[0].n&&V.code===v.code)aviso(t('newhost',v.P[0].n));V=v;document.body.className='';if(!helping)paint();else if($('ahora'))$('ahora').innerHTML=nowText()}
 function paint(){
- const v=V,me=v.P[v.you],host=v.you===0,ek=EV[v.parte]||EV[0],pt=t('ev')[v.parte]||t('ev')[0],ask=v.ask&&v.ask.id!==sent?v.ask:null;
+ const v=V;if(v.phase==='end'&&visto!==v.code+v.R){visto=v.code+v.R;final(v)}
+ const me=v.P[v.you],host=v.you===0,ek=EV[v.parte]||EV[0],pt=t('ev')[v.parte]||t('ev')[0],ask=v.ask&&v.ask.id!==sent?v.ask:null;
  $('fleet').innerHTML=v.P.map((_,i)=>i===v.you?'':boat(i)).join('');
  $('parte').innerHTML=`${ART.emb(ek)}<div><b>${pt[0]}</b><span>${pt[1]}</span></div>`;backdrop(ek,300);
  $('tr').innerHTML=v.trick.map((x,k)=>`<div class="pl ${v.win===x.i?'win':''}" ${k<v.trick.length-1||v.win>=0?'style="animation:none"':''}>${card(x.c)}${esc(v.P[x.i].n)}</div>`).join('');
  $('msg').textContent=tr(v.msg);
  let side='';const d=me.bid-me.won;
+ const ya=ask&&v.phase==='play';document.body.classList.toggle('turno',!!ya);if(!ya)$('toca').classList.remove('on');
+ if(ya&&toque!==ask.id){toque=ask.id;const e=$('toca');e.textContent=t('tetoca');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');try{navigator.vibrate?.(70)}catch(x){}}
  if(ask?.k==='bid')side=`${t('howmany')}<div id="bids">${Array.from({length:+v.total+1},(_,b)=>`<button data-b="${b}" ${b===ask.no?'disabled':''} aria-label="${t('bidA',b)}">${b}</button>`).join('')}</div>`;
  else if(me.bid!=null)side=d>0?t('need',d):d?t('over',-d):t('exact');
  const off=v.phase==='play'?v.P.findIndex(p=>!p.on&&!p.bot):-1;
  if(off>0)side+=`<div class="offmsg">${esc(t('off',v.P[off].n))}${host?` <button data-sub="${off}">${t('sub')}</button>`:''}</div>`;
- $('me').innerHTML=boat(v.you)+`<div class="sd">${side}</div>`;
+ $('me').innerHTML=boat(v.you)+`<div class="sd">${ya?`<b class="tt">${t('tetoca')}</b>`:''}${side}</div>`;
  $('hand').className=ask&&ask.k!=='bid'?'go':'';
- $('hand').innerHTML=v.hand.map(c=>card(c,'button',`data-c="${+c}" aria-label="${t('cardA',+c)}"`)).join('');
+ if(dada&&(v.msg?.[0]==='got'||v.R!==dada.R||v.phase!=='play'))dada=null;
+ $('hand').innerHTML=v.hand.filter(c=>!dada||c!==dada.c).map(c=>card(c,'button',`data-c="${+c}" aria-label="${t('cardA',+c)}"`)).join('');
+ if(porLlegar){const x=$('hand').querySelector(`[data-c="${porLlegar}"]`);if(x)x.style.visibility='hidden'}
+ if(v.msg?.[0]==='got'&&v.phase==='play'&&llego!==v.R){llego=v.R;llega(v.msg[2])}
  const wt=`<p><b>${esc(t('wait',v.P[0].n))}</b></p>`;
  if(v.phase==='lobby'){
   panel(`<h2>${t('code')}</h2><div class="code" id="code">${esc(v.code)}</div>${host?`<button class="cta alt" data-do="share">${t('share')}</button>`:''}${v.P.map((p,i)=>`<div class="row">${dot(i)}<span><b>${esc(p.n)}</b>${i===v.you?` (${t('you')})`:''}${p.bot?' · '+t('bot'):p.on?'':' · '+t('offl')}</span>${host&&i?`<button class="kick" data-kick="${i}" aria-label="${esc(t('kickA',p.n))}">${t('kick')}</button>`:''}</div>`).join('')}${host?`${v.P.length<SEATS?`<button class="cta alt" data-do="bot">${t('addbot')}</button>`:''}<button class="cta" id="go" data-do="start" ${v.P.length<2?'disabled':''}>${v.P.length<2?t('waitp'):t('start',v.P.length)}</button>`:wt}<button class="link" data-do="leave">${t('leave')}</button>`);
@@ -359,7 +393,7 @@ function panel(h){if(cur===h&&!$('ov').hidden)return;cur=h;$('box').innerHTML=h;
 function busy(x,ses,toma){helping=false;panel(`<h2>${t('moment')}</h2><p>${esc(x)}</p>${toma?`<button class="cta alt" data-do="toma">${t('tomo')}</button>`:''}<button class="link" data-do="${ses?'pause':'leave'}">${t('leave')}</button>`)}
 /* confirmar antes de salir */
 function salir(code,anf,si,no){helping=true;document.body.classList.remove('portada');panel(`<h2>${t('sure',esc(code))}</h2><p>${anf?t('sureh'):t('sureg')}</p><button class="cta" id="si">${t('leave')}</button><button class="cta alt" id="no">${t('stay')}</button>`);$('si').onclick=si;$('no').onclick=no}
-const answer=v=>{if(V?.ask&&V.ask.id!==sent){const q=sent=V.ask.id;const m={t:'ans',q,v};act(m);if(role==='guest'){pend=m;paint();setTimeout(()=>{if(V?.ask?.id===q&&sent===q){sent=0;if(!helping)paint()}},15000)}}};
+const answer=v=>{if(V?.ask&&V.ask.id!==sent){const q=sent=V.ask.id;if(V.ask.k==='pass')manda1(v);const m={t:'ans',q,v};act(m);if(role==='guest'){pend=m;paint();setTimeout(()=>{if(V?.ask?.id===q&&sent===q){sent=0;if(!helping)paint()}},15000)}}};
 $('me').onclick=e=>{const b=e.target.closest('[data-b]'),s=e.target.closest('[data-sub]');if(b&&!b.disabled)answer(+b.dataset.b);if(s)act({t:'sub',i:+s.dataset.sub})};
 $('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&V?.ask&&V.ask.k!=='bid')answer(+b.dataset.c)};
 $('box').onclick=async e=>{
@@ -401,7 +435,7 @@ const EX=[
 ()=>exCards([21,38,9,46],46),()=>exCards([21,38,9,46],9),
 ()=>exBoats([['Luis','?'],['Mar','?'],['Ana','?']]),()=>exDrops(2),
 ()=>`<div class="ex"><div><b>${t('give')}</b>${card(12)}</div><div><b>${t('take')}</b>${card(30)}</div></div>`,
-()=>`<div class="ex vale"><div>${t('trickn',1)}<b>1</b></div><div>${t('trickn',2)}<b>1</b></div><div class="si">${t('lastt')}<b>2</b></div></div>`,
+()=>`<div class="ex vale"><div>${t('trickn',1)}<b>+1</b></div><div>${t('trickn',2)}<b>+1</b></div><div class="si">${t('lastt')}<b>+2</b></div></div>`,
 ()=>exDrops(2,3),()=>exBoats([33,8,49].map(n=>[t('high',n),'']))];
 function nowText(){
  const v=V,me=v.P[v.you],a=v.ask,next=v.P[(v.you+1)%v.P.length],plan=me.bid==null?'':t('plan',+me.bid,+me.won,me.bid-me.won,EV[v.parte]==='baja');
@@ -421,7 +455,7 @@ $('menu').onclick=$('parte').onclick=()=>{if($('ov').hidden)info()};
 const askName=()=>{const n=clean($('name').value);if(!n){$('name').focus();$('name').placeholder=t('typename');return null}store('ap-name',n);return n};
 const nameField=()=>`<label for="name">${t('yourname')}</label><input id="name" maxlength="12" autocomplete="off" value="${esc(load('ap-name')||'')}">`;
 function scene(){
- document.body.className='inicio';backdrop('calma',470);helping=false;cur='';
+ cierraFinal(); document.body.className='inicio';backdrop('calma',470);helping=false;cur='';
  V={P:[{n:'',lk:0,won:0,bid:null,on:true}],turn:-1,you:0};$('tr').innerHTML=`<div class="logo">${ART.logo(0,LANG==='en')}</div>`+ART.fondo()+boat(0);V=null;
  $('fleet').innerHTML=$('me').innerHTML=$('hand').innerHTML='';$('msg').textContent=''}
 function home(err){
